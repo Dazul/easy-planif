@@ -27,6 +27,8 @@
         {% include "hr/partials/employee_payroll_missing.html" %}
       {% elif show_employee_payroll %}
         {% include "hr/partials/employee_payroll.html" %}
+      {% elif show_payroll_day %}
+        {% include "hr/partials/payroll_day.html" %}
       {% elif show_payroll_summary %}
         {% include "hr/partials/payroll_summary.html" %}
       {% elif show_work_day %}

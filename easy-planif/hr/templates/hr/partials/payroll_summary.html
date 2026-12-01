@@ -45,7 +45,11 @@
   <tbody>
     {% for row in payroll_rows %}
       <tr>
-        <td>{{ row.date }}</td>
+        <td>
+          <a href="?date={{ row.date|date:'Y-m-d' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">
+            {{ row.date }}
+          </a>
+        </td>
         <td>{{ row.employee.user }}</td>
         <td>{{ row.hours }}</td>
         <td class="text-danger">{{ row.due }}</td>

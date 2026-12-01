@@ -127,6 +127,38 @@ def build_payroll_summary(year, month, selected_employee=None):
     }
 
 
+def build_payroll_day_summary(work_date, selected_employee=None):
+    entries = WorkEntry.objects.filter(
+        work_date=work_date,
+        status=WorkEntry.Status.APPROVED,
+    ).select_related("employee", "employee__user")
+    if selected_employee is not None:
+        entries = entries.filter(employee=selected_employee)
+
+    rows_by_employee = {}
+    for entry in entries:
+        row = rows_by_employee.setdefault(
+            entry.employee_id,
+            {
+                "employee": entry.employee,
+                "hours": ZERO,
+                "due": ZERO,
+            },
+        )
+        row["hours"] += entry.duration_hours
+        row["due"] += work_entry_due(entry)
+
+    rows = sorted(
+        rows_by_employee.values(),
+        key=lambda row: row["employee"].employee_number,
+    )
+    return {
+        "rows": rows,
+        "total_hours": sum((row["hours"] for row in rows), ZERO),
+        "total_due": sum((row["due"] for row in rows), ZERO),
+    }
+
+
 def build_month_calendar(year, month, entries_by_date, today):
     month_calendar = calendar.Calendar(firstweekday=0)
     weeks = [
