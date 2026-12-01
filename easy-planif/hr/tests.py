@@ -160,6 +160,45 @@ class WorkCalendarViewTest(TestCase):
         self.assertContains(response, "17:00")
         self.assertContains(response, "calendar-day-past")
 
+    def test_staff_can_filter_calendar_by_employee(self):
+        other_user = CustomUser.objects.create_user(
+            username="other-calendar-employee",
+            password="test-password",
+        )
+        other_employee = Employee.objects.create(
+            user=other_user,
+            employee_number="CAL002",
+            hourly_rate="30.00",
+            hired_on=date(2026, 1, 5),
+        )
+        WorkEntry.objects.create(
+            employee=self.employee,
+            work_date=date(2026, 10, 8),
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+        )
+        WorkEntry.objects.create(
+            employee=other_employee,
+            work_date=date(2026, 10, 9),
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.get(
+            f"/hr/time-entries/?year=2026&month=10&employee_id={self.employee.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f"employee_id={self.employee.pk}")
+        visible_entries = [
+            current_entry
+            for week in response.context["calendar_weeks"]
+            for day in week
+            for current_entry in day["entries"]
+        ]
+        self.assertEqual([entry.employee_id for entry in visible_entries], [self.employee.pk])
+
     def test_non_staff_cannot_view_work_calendar(self):
         self.client.force_login(self.employee_user)
 
@@ -239,6 +278,59 @@ class WorkDayViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Client project")
         self.assertContains(response, "8.50")
+
+    def test_staff_can_filter_day_entries_by_employee(self):
+        other_user = CustomUser.objects.create_user(
+            username="other-day-employee",
+            password="test-password",
+        )
+        other_employee = Employee.objects.create(
+            user=other_user,
+            employee_number="DAY002",
+            hourly_rate="30.00",
+            hired_on=date(2026, 1, 5),
+        )
+        other_entry = WorkEntry.objects.create(
+            employee=other_employee,
+            work_date=date(2026, 10, 8),
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.get(
+            f"/hr/time-entries/2026-10-08/?employee_id={self.entry.employee_id}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f"employee_id={self.entry.employee_id}",
+        )
+        self.assertEqual(
+            [row["entry"].pk for row in response.context["entry_rows"]],
+            [self.entry.pk],
+        )
+
+        post_response = self.client.post(
+            "/hr/time-entries/2026-10-08/",
+            {
+                "entry_id": self.entry.pk,
+                "filter_employee_id": self.entry.employee_id,
+            },
+        )
+        self.assertRedirects(
+            post_response,
+            f"/hr/time-entries/2026-10-08/?employee_id={self.entry.employee_id}",
+        )
+
+        response = self.client.get(
+            f"/hr/time-entries/2026-10-08/?employee_id={other_employee.pk}"
+        )
+        self.assertEqual(
+            [row["entry"].pk for row in response.context["entry_rows"]],
+            [other_entry.pk],
+        )
 
     def test_staff_can_approve_entry(self):
         self.client.force_login(self.staff)
