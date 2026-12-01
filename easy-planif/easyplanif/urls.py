@@ -31,6 +31,11 @@ urlpatterns = [
         accounts_views.RequiredPasswordChangeDoneView.as_view(),
         name="password_change_done",
     ),
+    path(
+        "accounts/reset/<uidb64>/<token>/",
+        accounts_views.PasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
+    ),
     #path('accounts/', include('accounts.urls')),
     path("accounts/", include('django.contrib.auth.urls')),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),

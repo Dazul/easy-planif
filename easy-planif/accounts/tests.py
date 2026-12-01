@@ -1,4 +1,5 @@
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import CustomUser
@@ -29,11 +30,94 @@ class UsersViewTest(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_staff_can_list_users(self):
+        plain = CustomUser.objects.get(username="plain")
+        plain.email = "plain@example.com"
+        plain.save(update_fields=["email"])
         self.client.force_login(self.staff)
         response = self.client.get(reverse("users"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "plain")
         self.assertContains(response, "staff")
+        self.assertContains(response, "Send password reset")
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_staff_can_send_a_password_reset_email_for_a_user(self):
+        user = CustomUser.objects.create_user(
+            username="reset-target",
+            email="reset-target@example.com",
+            password="initial-password",
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            reverse("user_password_reset", kwargs={"user_id": user.pk}),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("reset-target@example.com", mail.outbox[0].to)
+        self.assertIn("/accounts/reset/", mail.outbox[0].body)
+
+    def test_staff_cannot_send_reset_without_user_email(self):
+        user = CustomUser.objects.create_user(
+            username="no-reset-email",
+            password="initial-password",
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            reverse("user_password_reset", kwargs={"user_id": user.pk}),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "does not have an email address")
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_flow_changes_password(self):
+        user = CustomUser.objects.create_user(
+            username="forgot-password",
+            email="forgot@example.com",
+            password="initial-password",
+            must_change_password=True,
+        )
+
+        response = self.client.post(
+            reverse("password_reset"),
+            {"email": "forgot@example.com"},
+        )
+
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        reset_url = mail.outbox[0].body.splitlines()[5]
+        response = self.client.get(reset_url, follow=True)
+        self.assertEqual(response.status_code, 200)
+        reset_url = response.request["PATH_INFO"]
+        response = self.client.post(
+            reset_url,
+            {
+                "new_password1": "New-secure-password-456",
+                "new_password2": "New-secure-password-456",
+            },
+        )
+
+        self.assertRedirects(response, reverse("password_reset_complete"))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("New-secure-password-456"))
+        self.assertFalse(user.must_change_password)
+
+    def test_password_reset_does_not_disclose_unknown_email(self):
+        response = self.client.post(
+            reverse("password_reset"),
+            {"email": "unknown@example.com"},
+        )
+
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertContains(
+            self.client.get(reverse("password_reset_done")),
+            "If an active account uses that email address",
+        )
 from datetime import date
 
 from django.test import TestCase

@@ -15,6 +15,10 @@ class RequirePasswordChangeMiddleware:
             allowed_names = {
                 "password_change",
                 "password_change_done",
+                "password_reset",
+                "password_reset_done",
+                "password_reset_confirm",
+                "password_reset_complete",
                 "logout",
             }
             try:
