@@ -579,7 +579,7 @@ class PayrollSummaryViewTest(TestCase):
         self.assertTrue(self.entry.is_paid)
         self.assertEqual(payment.work_entry, self.entry)
 
-    def test_payment_below_due_is_rejected_with_visible_error(self):
+    def test_payment_below_due_is_allowed(self):
         self.client.force_login(self.admin)
 
         response = self.client.post(
@@ -588,19 +588,24 @@ class PayrollSummaryViewTest(TestCase):
                 "employee_id": self.employee.pk,
                 "entry_id": self.entry.pk,
                 "payment_date": "2026-10-08",
-                "amount": "199.99",
+                "amount": "100.00",
             },
         )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertContains(
+        self.assertRedirects(
             response,
-            "Payment amount cannot be below the due amount",
-            status_code=400,
+            "/hr/payroll/?year=2026&month=10",
         )
-        self.assertFalse(
-            PayrollPayment.objects.filter(work_entry=self.entry).exists()
-        )
+        payment = PayrollPayment.objects.get(work_entry=self.entry)
+        self.assertEqual(payment.amount, Decimal("100.00"))
+        self.entry.refresh_from_db()
+        self.assertTrue(self.entry.is_paid)
+
+        response = self.client.get("/hr/payroll/?year=2026&month=10")
+        row = response.context["payroll_rows"][0]
+        self.assertEqual(row["paid"], Decimal("100.00"))
+        self.assertEqual(response.context["payroll_total_paid"], Decimal("150.00"))
+        self.assertEqual(response.context["payroll_remaining"], Decimal("50.00"))
 
     def test_payment_above_due_is_allowed(self):
         self.client.force_login(self.admin)

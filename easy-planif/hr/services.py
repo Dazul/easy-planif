@@ -46,11 +46,8 @@ def pay_work_entry(*, employee, entry_id, amount, payment_date, approved_by, not
     if entry.is_paid:
         raise ValueError("This work entry is already paid.")
 
-    due = work_entry_due(entry)
-    if amount < due:
-        raise ValueError(
-            f"Payment amount cannot be below the due amount of {due}."
-        )
+    if amount <= ZERO:
+        raise ValueError("Payment amount must be greater than zero.")
 
     period_month = date(payment_date.year, payment_date.month, 1)
     payment = PayrollPayment.objects.create(

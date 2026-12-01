@@ -62,7 +62,7 @@
                 <input type="hidden" name="filter_employee_id" value="{{ payroll_selected_employee.pk }}">
               {% endif %}
               <input type="number" name="amount" value="{{ row.due|floatformat:2 }}"
-                     min="{{ row.due }}" step="0.01" class="form-control form-control-sm" required>
+                     min="0.01" step="0.01" class="form-control form-control-sm" required>
               <button class="btn btn-sm btn-success" type="submit">Confirm</button>
             </form>
           {% endif %}
