@@ -9,11 +9,12 @@
   <div class="col-auto">
     <label class="form-label" for="payroll-date">Day</label>
     <input id="payroll-date" type="date" name="date" value="{{ payroll_day|date:'Y-m-d' }}"
-           class="form-control" required>
+           class="form-control" required onchange="this.form.submit()">
   </div>
   <div class="col-auto">
     <label class="form-label" for="payroll-employee">Employee</label>
-    <select id="payroll-employee" name="employee_id" class="form-select">
+    <select id="payroll-employee" name="employee_id" class="form-select"
+            onchange="this.form.submit()">
       <option value="">All employees</option>
       {% for employee in payroll_employees %}
         <option value="{{ employee.pk }}" {% if payroll_selected_employee.pk == employee.pk %}selected{% endif %}>
@@ -22,7 +23,6 @@
       {% endfor %}
     </select>
   </div>
-  <div class="col-auto"><button type="submit" class="btn btn-primary">Filter</button></div>
   <div class="col-auto">
     <a class="btn btn-outline-secondary"
        href="?year={{ payroll_day|date:'Y' }}&month={{ payroll_day|date:'n' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">Monthly view</a>

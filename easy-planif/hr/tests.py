@@ -523,6 +523,15 @@ class PayrollSummaryViewTest(TestCase):
         self.assertEqual(len(response.context["payroll_day_rows"]), 2)
         self.assertContains(response, "daily-payroll-employee")
         self.assertContains(response, "?year=2026&month=10")
+        self.assertContains(response, "onchange=\"this.form.submit()\"")
+        self.assertNotContains(response, ">Filter</button>")
+
+        monthly_response = self.client.get(
+            "/hr/payroll/?year=2026&month=10"
+        )
+        self.assertContains(monthly_response, ">Details</a>")
+        self.assertContains(monthly_response, 'href="?date=2026-10-08"')
+        self.assertNotContains(monthly_response, '<a href="?date=2026-10-08">')
 
     def test_staff_can_navigate_payroll_months(self):
         self.client.force_login(self.admin)
