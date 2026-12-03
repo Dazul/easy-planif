@@ -1,13 +1,15 @@
 from django.views import generic
-from django.utils.safestring import mark_safe
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.contrib.auth import views as auth_views
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib.auth.views import PasswordChangeView
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic.base import TemplateView
-from .forms import UserEmployeeCreationForm
+from .forms import StaffPasswordResetForm, UserEmployeeCreationForm
 from .models import CustomUser
 # Create your views here.
 
@@ -20,6 +22,15 @@ class RequiredPasswordChangeView(PasswordChangeView):
         response = super().form_valid(form)
         self.request.user.must_change_password = False
         self.request.user.save(update_fields=["must_change_password"])
+        return response
+
+
+class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    def form_valid(self, form):
+        user = form.user
+        response = super().form_valid(form)
+        user.must_change_password = False
+        user.save(update_fields=["must_change_password"])
         return response
 
 
@@ -38,11 +49,7 @@ class UsersView(generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        d = '<ul class="list-group">'
-        for m in CustomUser.objects.all():
-            d += f'<li class="list-group-item"> {m.username} </li>'
-        d += '</ul>'
-        context['users'] = mark_safe(d)
+        context["users"] = CustomUser.objects.all().order_by("username")
         context["user_creation_form"] = kwargs.get(
             "user_creation_form",
             UserEmployeeCreationForm(),
@@ -64,3 +71,45 @@ class UsersView(generic.ListView):
             user_creation_form=form,
         )
         return self.render_to_response(context, status=400)
+
+
+class StaffSendPasswordResetView(View):
+    @method_decorator(login_required)
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied("Staff members only.")
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, user_id):
+        user = get_object_or_404(CustomUser, pk=user_id)
+        if not user.email:
+            messages.error(request, f"{user.username} does not have an email address.")
+        elif not user.is_active or not user.has_usable_password():
+            messages.error(
+                request,
+                f"A password reset email cannot be sent to {user.username}.",
+            )
+        else:
+            form = StaffPasswordResetForm(
+                data={"email": user.email},
+                user=user,
+            )
+            if form.is_valid():
+                form.save(
+                    request=request,
+                    use_https=request.is_secure(),
+                    extra_email_context={
+                        "username": user.get_username(),
+                        "protocol": "https" if request.is_secure() else "http",
+                    },
+                )
+                messages.success(
+                    request,
+                    f"A password reset email was sent to {user.email}.",
+                )
+            else:
+                messages.error(
+                    request,
+                    f"A password reset email cannot be sent to {user.username}.",
+                )
+        return redirect("users")

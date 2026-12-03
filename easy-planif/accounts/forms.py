@@ -1,5 +1,6 @@
 from django.contrib.auth.forms import (
     AdminUserCreationForm,
+    PasswordResetForm,
     UserChangeForm,
     UserCreationForm,
 )
@@ -10,6 +11,24 @@ from django.core.exceptions import ValidationError
 
 from hr.models import Employee
 from .models import CustomUser
+
+
+class StaffPasswordResetForm(PasswordResetForm):
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def get_users(self, email):
+        email_field_name = CustomUser.get_email_field_name()
+        user_email = getattr(self.user, email_field_name)
+        if (
+            user_email.casefold() != email.casefold()
+            or not self.user.is_active
+            or not self.user.has_usable_password()
+        ):
+            return iter(())
+        return iter((self.user,))
+
 
 class CustomUserCreationForm(AdminUserCreationForm):
 
