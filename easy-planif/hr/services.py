@@ -46,11 +46,8 @@ def pay_work_entry(*, employee, entry_id, amount, payment_date, approved_by, not
     if entry.is_paid:
         raise ValueError("This work entry is already paid.")
 
-    due = work_entry_due(entry)
-    if amount < due:
-        raise ValueError(
-            f"Payment amount cannot be below the due amount of {due}."
-        )
+    if amount <= ZERO:
+        raise ValueError("Payment amount must be greater than zero.")
 
     period_month = date(payment_date.year, payment_date.month, 1)
     payment = PayrollPayment.objects.create(
@@ -127,6 +124,38 @@ def build_payroll_summary(year, month, selected_employee=None):
         "total_due": total_due,
         "total_paid": total_paid,
         "total_remaining": max(total_due - total_paid, ZERO),
+    }
+
+
+def build_payroll_day_summary(work_date, selected_employee=None):
+    entries = WorkEntry.objects.filter(
+        work_date=work_date,
+        status=WorkEntry.Status.APPROVED,
+    ).select_related("employee", "employee__user")
+    if selected_employee is not None:
+        entries = entries.filter(employee=selected_employee)
+
+    rows_by_employee = {}
+    for entry in entries:
+        row = rows_by_employee.setdefault(
+            entry.employee_id,
+            {
+                "employee": entry.employee,
+                "hours": ZERO,
+                "due": ZERO,
+            },
+        )
+        row["hours"] += entry.duration_hours
+        row["due"] += work_entry_due(entry)
+
+    rows = sorted(
+        rows_by_employee.values(),
+        key=lambda row: row["employee"].employee_number,
+    )
+    return {
+        "rows": rows,
+        "total_hours": sum((row["hours"] for row in rows), ZERO),
+        "total_due": sum((row["due"] for row in rows), ZERO),
     }
 
 

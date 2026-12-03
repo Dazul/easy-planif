@@ -485,6 +485,54 @@ class PayrollSummaryViewTest(TestCase):
         self.assertContains(response, "50.00")
         self.assertContains(response, "150.00")
 
+    def test_staff_can_view_daily_hours_and_wages(self):
+        other_user = CustomUser.objects.create_user(
+            username="daily-payroll-employee",
+            password="test-password",
+        )
+        other_employee = Employee.objects.create(
+            user=other_user,
+            employee_number="DAY001",
+            hourly_rate="40.00",
+            hired_on=date(2026, 1, 5),
+        )
+        WorkEntry.objects.create(
+            employee=other_employee,
+            work_date=date(2026, 10, 8),
+            start_time=time(8, 0),
+            end_time=time(12, 0),
+            break_minutes=0,
+            status=WorkEntry.Status.APPROVED,
+        )
+        WorkEntry.objects.create(
+            employee=self.employee,
+            work_date=date(2026, 10, 9),
+            start_time=time(8, 0),
+            end_time=time(16, 0),
+            break_minutes=0,
+            status=WorkEntry.Status.APPROVED,
+        )
+        self.client.force_login(self.admin)
+
+        response = self.client.get("/hr/payroll/?date=2026-10-08")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["show_payroll_day"])
+        self.assertEqual(response.context["payroll_day_total_hours"], Decimal("12.00"))
+        self.assertEqual(response.context["payroll_day_total_due"], Decimal("360.00"))
+        self.assertEqual(len(response.context["payroll_day_rows"]), 2)
+        self.assertContains(response, "daily-payroll-employee")
+        self.assertContains(response, "?year=2026&month=10")
+        self.assertContains(response, "onchange=\"this.form.submit()\"")
+        self.assertNotContains(response, ">Filter</button>")
+
+        monthly_response = self.client.get(
+            "/hr/payroll/?year=2026&month=10"
+        )
+        self.assertContains(monthly_response, ">Details</a>")
+        self.assertContains(monthly_response, 'href="?date=2026-10-08"')
+        self.assertNotContains(monthly_response, '<a href="?date=2026-10-08">')
+
     def test_staff_can_navigate_payroll_months(self):
         self.client.force_login(self.admin)
 
@@ -579,7 +627,7 @@ class PayrollSummaryViewTest(TestCase):
         self.assertTrue(self.entry.is_paid)
         self.assertEqual(payment.work_entry, self.entry)
 
-    def test_payment_below_due_is_rejected_with_visible_error(self):
+    def test_payment_below_due_is_allowed(self):
         self.client.force_login(self.admin)
 
         response = self.client.post(
@@ -588,19 +636,24 @@ class PayrollSummaryViewTest(TestCase):
                 "employee_id": self.employee.pk,
                 "entry_id": self.entry.pk,
                 "payment_date": "2026-10-08",
-                "amount": "199.99",
+                "amount": "100.00",
             },
         )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertContains(
+        self.assertRedirects(
             response,
-            "Payment amount cannot be below the due amount",
-            status_code=400,
+            "/hr/payroll/?year=2026&month=10",
         )
-        self.assertFalse(
-            PayrollPayment.objects.filter(work_entry=self.entry).exists()
-        )
+        payment = PayrollPayment.objects.get(work_entry=self.entry)
+        self.assertEqual(payment.amount, Decimal("100.00"))
+        self.entry.refresh_from_db()
+        self.assertTrue(self.entry.is_paid)
+
+        response = self.client.get("/hr/payroll/?year=2026&month=10")
+        row = response.context["payroll_rows"][0]
+        self.assertEqual(row["paid"], Decimal("100.00"))
+        self.assertEqual(response.context["payroll_total_paid"], Decimal("150.00"))
+        self.assertEqual(response.context["payroll_remaining"], Decimal("50.00"))
 
     def test_payment_above_due_is_allowed(self):
         self.client.force_login(self.admin)

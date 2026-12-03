@@ -1,5 +1,5 @@
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib import messages
@@ -16,6 +16,7 @@ from .forms import WorkEntryCreateForm, WorkEntryForm
 from .models import Employee, PayrollPayment, WorkEntry
 from .services import (
     build_month_calendar,
+    build_payroll_day_summary,
     build_payroll_summary,
     month_navigation,
     normalize_month,
@@ -65,6 +66,17 @@ class PayrollSummaryView(StaffRequiredMixin, MonthRequestMixin, View):
     template_name = "hr.html"
 
     def get(self, request):
+        work_date_value = request.GET.get("date")
+        if work_date_value is not None:
+            try:
+                work_date = date.fromisoformat(work_date_value)
+            except (TypeError, ValueError):
+                return self.render_summary(
+                    request,
+                    payment_error="Invalid payroll date.",
+                    status=400,
+                )
+            return self.render_day_summary(request, work_date)
         return self.render_summary(request)
 
     def post(self, request):
@@ -159,6 +171,35 @@ class PayrollSummaryView(StaffRequiredMixin, MonthRequestMixin, View):
                 "payroll_payment_error": payment_error,
             },
             status=status,
+        )
+
+    def render_day_summary(self, request, work_date):
+        selected_employee_id = request.GET.get("employee_id")
+        selected_employee = None
+        if selected_employee_id:
+            try:
+                selected_employee = Employee.objects.select_related("user").get(
+                    pk=int(selected_employee_id)
+                )
+            except (Employee.DoesNotExist, TypeError, ValueError):
+                selected_employee = None
+
+        summary = build_payroll_day_summary(work_date, selected_employee)
+        employees = Employee.objects.select_related("user").all()
+        return render(
+            request,
+            self.template_name,
+            {
+                "show_payroll_day": True,
+                "payroll_day": work_date,
+                "payroll_day_previous": work_date - timedelta(days=1),
+                "payroll_day_next": work_date + timedelta(days=1),
+                "payroll_day_rows": summary["rows"],
+                "payroll_day_total_hours": summary["total_hours"],
+                "payroll_day_total_due": summary["total_due"],
+                "payroll_employees": employees,
+                "payroll_selected_employee": selected_employee,
+            },
         )
 
 
