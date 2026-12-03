@@ -5,7 +5,9 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.timezone import localdate
 from django.views import View
@@ -273,7 +275,36 @@ class EmployeePayrollView(MonthRequestMixin, View):
         )
 
 
-class WorkCalendarView(StaffRequiredMixin, MonthRequestMixin, View):
+class WorkEntryEmployeeFilterMixin:
+    employee_only = False
+
+    def get_selected_employee(self, request):
+        if self.employee_only:
+            return None
+        employee_id = request.GET.get("employee_id") or request.POST.get(
+            "filter_employee_id"
+        )
+        if not employee_id:
+            return None
+        try:
+            return Employee.objects.select_related("user").get(pk=employee_id)
+        except (Employee.DoesNotExist, TypeError, ValueError):
+            return None
+
+    def get_filtered_entries_queryset(self, request):
+        entries = self.get_entries_queryset(request)
+        selected_employee = self.get_selected_employee(request)
+        if selected_employee is not None:
+            entries = entries.filter(employee=selected_employee)
+        return entries
+
+
+class WorkCalendarView(
+    StaffRequiredMixin,
+    MonthRequestMixin,
+    WorkEntryEmployeeFilterMixin,
+    View,
+):
     template_name = "hr.html"
     employee_only = False
 
@@ -288,7 +319,7 @@ class WorkCalendarView(StaffRequiredMixin, MonthRequestMixin, View):
         visible_weeks = month_calendar.monthdatescalendar(year, month)
         visible_start = visible_weeks[0][0]
         visible_end = visible_weeks[-1][-1]
-        entries = self.get_entries_queryset(request).filter(
+        entries = self.get_filtered_entries_queryset(request).filter(
             work_date__gte=visible_start,
             work_date__lte=visible_end,
         ).select_related("employee", "employee__user")
@@ -304,6 +335,7 @@ class WorkCalendarView(StaffRequiredMixin, MonthRequestMixin, View):
         )
         previous_year, previous_month = month_navigation(year, month, -1)
         next_year, next_month = month_navigation(year, month, 1)
+        selected_employee = self.get_selected_employee(request)
 
         return render(
             request,
@@ -317,6 +349,12 @@ class WorkCalendarView(StaffRequiredMixin, MonthRequestMixin, View):
                 "previous_month": previous_month,
                 "next_year": next_year,
                 "next_month": next_month,
+                "work_employees": (
+                    Employee.objects.select_related("user").all()
+                    if not self.employee_only
+                    else ()
+                ),
+                "work_selected_employee": selected_employee,
             },
         )
 
@@ -324,14 +362,23 @@ class WorkCalendarView(StaffRequiredMixin, MonthRequestMixin, View):
         return WorkEntry.objects.all()
 
 
-class WorkDayView(StaffRequiredMixin, View):
+class WorkDayView(
+    StaffRequiredMixin,
+    WorkEntryEmployeeFilterMixin,
+    View,
+):
     template_name = "hr.html"
     employee_only = False
 
     def get(self, request, work_date):
-        entries = self.get_entries_queryset(request).filter(
-            work_date=work_date,
+        try:
+            parsed_work_date = date.fromisoformat(work_date)
+        except ValueError as error:
+            raise Http404("Invalid work date.") from error
+        entries = self.get_filtered_entries_queryset(request).filter(
+            work_date=parsed_work_date,
         ).select_related("employee", "employee__user")
+        selected_employee = self.get_selected_employee(request)
         entry_rows = [
             {
                 "entry": entry,
@@ -346,12 +393,18 @@ class WorkDayView(StaffRequiredMixin, View):
             {
                 "show_work_day": True,
                 "employee_day": self.employee_only,
-                "work_date": work_date,
+                "work_date": parsed_work_date,
                 "work_entries": entries,
                 "entry_rows": entry_rows,
                 "new_entry_form": (
                     WorkEntryCreateForm() if not self.employee_only else None
                 ),
+                "work_employees": (
+                    Employee.objects.select_related("user").all()
+                    if not self.employee_only
+                    else ()
+                ),
+                "work_selected_employee": selected_employee,
             },
         )
 
@@ -366,19 +419,21 @@ class WorkDayView(StaffRequiredMixin, View):
                 entry = form.save(commit=False)
                 entry.work_date = parsed_work_date
                 entry.save()
-                return redirect("hr:work_day", work_date=work_date)
+                return self.redirect_to_day(request, work_date)
             return render(
                 request,
                 self.template_name,
                 {
                     "show_work_day": True,
                     "employee_day": self.employee_only,
-                    "work_date": work_date,
-                    "work_entries": self.get_entries_queryset(request).filter(
+                    "work_date": parsed_work_date,
+                    "work_entries": self.get_filtered_entries_queryset(request).filter(
                         work_date=work_date,
                     ),
                     "entry_rows": [],
                     "new_entry_form": form,
+                    "work_employees": Employee.objects.select_related("user").all(),
+                    "work_selected_employee": self.get_selected_employee(request),
                 },
                 status=400,
             )
@@ -400,7 +455,7 @@ class WorkDayView(StaffRequiredMixin, View):
                 entry.save(update_fields=["status", "approved_by"])
             except ValidationError as error:
                 raise PermissionDenied(error.message) from error
-            return redirect("hr:work_day", work_date=work_date)
+            return self.redirect_to_day(request, work_date)
 
         if entry.status == WorkEntry.Status.APPROVED:
             raise PermissionDenied(
@@ -411,13 +466,13 @@ class WorkDayView(StaffRequiredMixin, View):
             if "start_time" not in request.POST:
                 entry.approve(request.user)
                 entry.save(update_fields=["status", "approved_by"])
-                return redirect("hr:work_day", work_date=work_date)
+                return self.redirect_to_day(request, work_date)
 
             form = WorkEntryForm(request.POST, instance=entry)
             if not form.is_valid():
                 for field in form.fields.values():
                     field.widget.attrs["form"] = f"entry-form-{entry.pk}"
-                entries = self.get_entries_queryset(request).filter(
+                entries = self.get_filtered_entries_queryset(request).filter(
                     work_date=work_date,
                 ).select_related("employee", "employee__user")
                 entry_rows = [
@@ -438,9 +493,11 @@ class WorkDayView(StaffRequiredMixin, View):
                     {
                         "show_work_day": True,
                         "employee_day": self.employee_only,
-                        "work_date": work_date,
+                        "work_date": date.fromisoformat(work_date),
                         "work_entries": entries,
                         "entry_rows": entry_rows,
+                        "work_employees": Employee.objects.select_related("user").all(),
+                        "work_selected_employee": self.get_selected_employee(request),
                     },
                     status=400,
                 )
@@ -448,7 +505,7 @@ class WorkDayView(StaffRequiredMixin, View):
             entry = form.save(commit=False)
             entry.approve(request.user)
             entry.save()
-            return redirect("hr:work_day", work_date=work_date)
+            return self.redirect_to_day(request, work_date)
 
         raise PermissionDenied("Unsupported work entry action.")
 
@@ -463,6 +520,13 @@ class WorkDayView(StaffRequiredMixin, View):
 
     def get_entries_queryset(self, request):
         return WorkEntry.objects.all()
+
+    def redirect_to_day(self, request, work_date):
+        url = reverse("hr:work_day", kwargs={"work_date": work_date})
+        selected_employee = self.get_selected_employee(request)
+        if selected_employee is not None:
+            url += f"?employee_id={selected_employee.pk}"
+        return redirect(url)
 
 
 class EmployeeWorkCalendarView(WorkCalendarView):
