@@ -244,8 +244,7 @@ def add_booking(request):
         form = AddBookingForm(request.POST)
         if form.is_valid():
             booking = form.save(commit=False)
-            booking.last_author = request.user
-            booking.save()
+            booking.save_with_audit(request.user)
             return HttpResponseRedirect("/bookings")
     else:
         form = AddBookingForm()
@@ -296,8 +295,7 @@ def edit_booking(request, pk):
         form = AddBookingForm(request.POST, instance=booking)
         if form.is_valid():
             booking = form.save(commit=False)
-            booking.last_author = request.user
-            booking.save()
+            booking.save_with_audit(request.user)
             return HttpResponseRedirect(
                 reverse("cal:booking_detail", args=[booking.id])
             )

@@ -45,7 +45,7 @@ class AddBookingForm(ModelForm):
                 'readonly': 'readonly',
             }),
         }
-        exclude = ['last_author']
+        exclude = ['created_by', 'last_author']
 
     def clean(self):
         cleaned_data = super().clean()
