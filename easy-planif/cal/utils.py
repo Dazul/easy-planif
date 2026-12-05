@@ -1,6 +1,8 @@
 from calendar import HTMLCalendar
 from datetime import datetime
 
+from django.db.models import Count, F, Sum, Value
+from django.db.models.functions import Coalesce
 from tasks.models import Tasks, Authorizations
 from accounts.models import CustomUser
 from .models import Event, Booking, ReplacementRequest
@@ -76,8 +78,31 @@ class GlobalCalendar(Calendar):
 
     def weekheader(self, theweek):
         w = '<tr><th>User</th>'
+        booking_totals = {
+            row["date"]: row
+            for row in Booking.objects.filter(
+                date__range=(theweek[0], theweek[-1])
+            )
+            .values("date")
+            .annotate(
+                booking_count=Count("pk"),
+                people_count=Sum(
+                    F("nbr_adult")
+                    + F("nbr_child")
+                    + Coalesce(F("nbr_wheelchair"), Value(0))
+                ),
+            )
+        }
         for day in theweek:
-            w += f'<th>{day.strftime("%Y-%m-%d")}</th>'
+            totals = booking_totals.get(
+                day,
+                {"booking_count": 0, "people_count": 0},
+            )
+            w += (
+                f'<th>{day.strftime("%Y-%m-%d")}<br>'
+                f'<small>Bookings: {totals["booking_count"]}<br>'
+                f'Expected people: {totals["people_count"]}</small></th>'
+            )
         w += '</tr>'
         return w
 

@@ -328,6 +328,91 @@ class PlanningViewAccessTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
+class CalendarBookingTotalsTest(TestCase):
+    def setUp(self):
+        self.employee = CustomUser.objects.create_user(
+            username="calendar-employee",
+            password="test-password",
+        )
+        self.planner = CustomUser.objects.create_user(
+            username="calendar-planner",
+            password="test-password",
+        )
+        self.planner.user_permissions.add(
+            Permission.objects.get(codename="assign_task")
+        )
+
+        Booking.objects.create(
+            booking_name="School group",
+            date=date(2019, 10, 7),
+            hour_start=time(9, 0),
+            hour_end=time(10, 0),
+            group_leader_name="School contact",
+            group_leader_address="School address",
+            group_leader_email="school@example.com",
+            nbr_adult=3,
+            nbr_child=2,
+            nbr_wheelchair=1,
+            price_total=0,
+        )
+        Booking.objects.create(
+            booking_name="Family group",
+            date=date(2019, 10, 7),
+            hour_start=time(11, 0),
+            hour_end=time(12, 0),
+            group_leader_name="Family contact",
+            group_leader_address="Family address",
+            group_leader_email="family@example.com",
+            nbr_adult=1,
+            nbr_child=0,
+            nbr_wheelchair=None,
+            price_total=0,
+        )
+        Booking.objects.create(
+            booking_name="Tuesday group",
+            date=date(2019, 10, 8),
+            hour_start=time(9, 0),
+            hour_end=time(10, 0),
+            group_leader_name="Tuesday contact",
+            group_leader_address="Tuesday address",
+            group_leader_email="tuesday@example.com",
+            nbr_adult=4,
+            nbr_child=3,
+            nbr_wheelchair=2,
+            price_total=0,
+        )
+
+    def assert_booking_totals_visible(self, response):
+        self.assertContains(response, "Bookings: 2")
+        self.assertContains(response, "Expected people: 7")
+        self.assertContains(response, "Bookings: 1")
+        self.assertContains(response, "Expected people: 9")
+        self.assertContains(response, "Bookings: 0")
+        self.assertContains(response, "Expected people: 0")
+
+    def test_booking_totals_are_visible_to_regular_users_on_global_calendar(self):
+        self.client.force_login(self.employee)
+
+        response = self.client.get(
+            reverse("cal:global_calendar"),
+            {"week_date": "2019-10-07"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assert_booking_totals_visible(response)
+
+    def test_booking_totals_are_visible_on_planning_calendar(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {"week_date": "2019-10-07"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assert_booking_totals_visible(response)
+
+
 class PlanningRenderingTest(TestCase):
     def setUp(self):
         self.planner = CustomUser.objects.create_user(
