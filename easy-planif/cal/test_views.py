@@ -283,6 +283,26 @@ class UpdateEventTest(TestCase):
         self.assertFalse(self.available_event.is_if_needed)
         self.assertEqual(self.available_event.tasks, self.task)
 
+    def test_planner_can_remove_employee_day_and_keep_planning_context(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+                "week_date": "2019-10-07",
+                "task": self.task.pk,
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            f"/planning?week_date=2019-10-07&task={self.task.pk}",
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(Event.objects.filter(pk=self.available_event.pk).exists())
+
     def test_missing_permission_is_forbidden(self):
         self.client.force_login(self.worker)
         response = self.post_update()
@@ -361,6 +381,7 @@ class PlanningRenderingTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<select")
+        self.assertContains(response, "Remove day")
         self.assertContains(response, '<option value="1">T1</option>')
         self.assertContains(response, '<option value="2">T2</option>')
         self.assertNotContains(response, "quick-assign")
@@ -413,7 +434,10 @@ class PlanningRenderingTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "---")
         # 'other' row must not contain a submit box
-        self.assertNotContains(response, 'name="event_id" value="2"')
+        self.assertEqual(
+            response.content.decode().count('name="task_id" value="1"'),
+            1,
+        )
 
 
 class PlanningUserStatsTest(TestCase):

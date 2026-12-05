@@ -186,12 +186,26 @@ class PlanningCalendar(GlobalCalendar):
             "cal/dropdown_planning.html", context, request=request
         )
 
+    @staticmethod
+    def remove_form(event_id, request):
+        context = {
+            "event_id": event_id,
+            "week_date": request.GET.get("week_date"),
+            "task": request.GET.get("task"),
+        }
+        return render_to_string(
+            "cal/remove_planning_day.html",
+            context,
+            request=request,
+        )
+
     def formatday(self, day, events, user_id, request):
         events_per_day = events.filter(date__day=day, user__id=user_id)
         d = ''
         pre = ''
         if len(events_per_day) != 0:
             for event in events_per_day:
+                pre += self.remove_form(event.id, request)
                 if event.is_available:
                     if event.is_if_needed:
                         d += '<li class="if-needed-info"> If needed </li>'
