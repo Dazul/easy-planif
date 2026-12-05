@@ -608,8 +608,14 @@ class ToggleIfNeededTest(TestCase):
 
     def test_owner_can_toggle_to_if_needed(self):
         self.client.force_login(self.owner)
-        response = self.client.get(self.url(self.event))
-        self.assertRedirects(response, "/calendar", fetch_redirect_response=False)
+        response = self.client.get(
+            self.url(self.event) + "&month=2019-10"
+        )
+        self.assertRedirects(
+            response,
+            "/calendar/?month=2019-10",
+            fetch_redirect_response=False,
+        )
         self.event.refresh_from_db()
         self.assertTrue(self.event.is_if_needed)
 
@@ -617,10 +623,30 @@ class ToggleIfNeededTest(TestCase):
         self.event.is_if_needed = True
         self.event.save()
         self.client.force_login(self.owner)
-        self.client.get(self.url(self.event))
+        response = self.client.get(
+            self.url(self.event) + "&month=2019-10"
+        )
+        self.assertRedirects(
+            response,
+            "/calendar/?month=2019-10",
+            fetch_redirect_response=False,
+        )
         # cycling from "if needed" removes the availability entirely
         with self.assertRaises(Event.DoesNotExist):
             Event.objects.get(pk=self.event.pk)
+
+    def test_calendar_toggle_link_preserves_displayed_month(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("cal:calendar"),
+            {"month": "2019-10"},
+        )
+
+        self.assertIn(
+            f"toggle_if_needed?event_id={self.event.pk}&month=2019-10",
+            response.content.decode(),
+        )
 
     def test_other_user_cannot_toggle(self):
         self.client.force_login(self.other)

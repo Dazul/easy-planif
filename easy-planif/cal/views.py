@@ -17,7 +17,7 @@ from .forms import EventForm, AddBookingForm, AddBookingTypeForm
 from .models import Event, Booking, BookingType, ReplacementRequest
 from .utils import Calendar, GlobalCalendar, PlanningCalendar, ReplacementCalendar, BookingsCalendar
 from tasks.models import Tasks, Authorizations
-from datetime import timedelta
+from datetime import datetime, timedelta
 from .helpers import get_date, prev_month, next_month, get_date_week, prev_week, next_week
 
 class CalendarView(generic.ListView):
@@ -222,15 +222,24 @@ def toggle_replacement(request):
     return HttpResponseForbidden()
 
 def toggle_if_needed(request):
-    event = Event.objects.filter(id=request.GET.get('event_id'))[0]
+    event = get_object_or_404(Event, id=request.GET.get('event_id'))
     if event.user == request.user and event.is_available:
+        month = request.GET.get("month")
+        if month:
+            try:
+                month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
+            except ValueError:
+                month = event.date.strftime("%Y-%m")
+        else:
+            month = event.date.strftime("%Y-%m")
+
         # cycle: available -> available if needed -> removed
         if event.is_if_needed:
             event.delete()
         else:
             event.is_if_needed = True
             event.save()
-        return HttpResponseRedirect("/calendar")
+        return HttpResponseRedirect(f"{reverse('cal:calendar')}?month={month}")
     return HttpResponseForbidden()
 class BookingsView(PermissionRequiredMixin, generic.ListView):
     model = Booking

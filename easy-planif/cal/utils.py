@@ -24,7 +24,10 @@ class Calendar(HTMLCalendar):
                 event_found = True
                 if event.is_available:
                     label = "Available" + (" (if needed)" if event.is_if_needed else "")
-                    d += f'<li> <a href="toggle_if_needed?event_id={event.id}">{label}</a> </li>'
+                    d += (
+                        f'<li> <a href="toggle_if_needed?event_id={event.id}'
+                        f'&month={self.year:04d}-{self.month:02d}">{label}</a> </li>'
+                    )
                 else:
                     rep = "(R)" if event.is_replaceable else ""
                     d += f'<li> <a href="toggle_replacement?event_id={event.id}">{event.tasks} {rep}</a> </li>'
