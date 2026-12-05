@@ -1,6 +1,8 @@
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseRedirect, HttpResponseForbidden
 from django.urls import reverse
+from urllib.parse import urlencode
 from django.contrib.auth.decorators import permission_required
+from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.views import generic
@@ -15,7 +17,7 @@ from .forms import EventForm, AddBookingForm, AddBookingTypeForm
 from .models import Event, Booking, BookingType, ReplacementRequest
 from .utils import Calendar, GlobalCalendar, PlanningCalendar, ReplacementCalendar, BookingsCalendar
 from tasks.models import Tasks, Authorizations
-from datetime import timedelta
+from datetime import datetime, timedelta
 from .helpers import get_date, prev_month, next_month, get_date_week, prev_week, next_week
 
 class CalendarView(generic.ListView):
@@ -177,22 +179,38 @@ def create_event(request):
     return HttpResponseBadRequest()
 
 @permission_required('cal.assign_task', raise_exception=True)
+@require_POST
 def update_event(request):
-    event = Event.objects.filter(id=request.POST.get('event_id'))[0]
+    event = get_object_or_404(Event, id=request.POST.get('event_id'))
+    if request.POST.get("action") == "delete":
+        event.delete()
+        return_path = reverse("cal:planning")
+        query = {}
+        week_date = request.POST.get("week_date")
+        task = request.POST.get("task")
+        if week_date and week_date != "None":
+            query["week_date"] = week_date
+        if task and task != "None":
+            query["task"] = task
+        if query:
+            return_path += "?" + urlencode(query)
+        return HttpResponseRedirect(return_path)
+
+    task = get_object_or_404(Tasks, id=request.POST.get('task_id'))
     event.is_available = False
     event.is_if_needed = False
-    event.tasks = Tasks.objects.filter(id=request.POST.get('task_id'))[0]
+    event.tasks = task
     event.save()
-    return_path = "/planning"
-    has_week_date = False
-    if request.POST['week_date'] != 'None':
-        return_path += '?week_date=' + request.POST['week_date']
-        has_week_date = True
-    if request.POST['task'] != 'None':
-        if has_week_date:
-            return_path += '&task=' + request.POST['task']
-        else:
-            return_path += '?task=' + request.POST['task']
+    return_path = reverse("cal:planning")
+    query = {}
+    week_date = request.POST.get("week_date")
+    selected_task = request.POST.get("task")
+    if week_date and week_date != "None":
+        query["week_date"] = week_date
+    if selected_task and selected_task != "None":
+        query["task"] = selected_task
+    if query:
+        return_path += "?" + urlencode(query)
     return HttpResponseRedirect(return_path)
 
 def toggle_replacement(request):
@@ -204,15 +222,24 @@ def toggle_replacement(request):
     return HttpResponseForbidden()
 
 def toggle_if_needed(request):
-    event = Event.objects.filter(id=request.GET.get('event_id'))[0]
+    event = get_object_or_404(Event, id=request.GET.get('event_id'))
     if event.user == request.user and event.is_available:
+        month = request.GET.get("month")
+        if month:
+            try:
+                month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
+            except ValueError:
+                month = event.date.strftime("%Y-%m")
+        else:
+            month = event.date.strftime("%Y-%m")
+
         # cycle: available -> available if needed -> removed
         if event.is_if_needed:
             event.delete()
         else:
             event.is_if_needed = True
             event.save()
-        return HttpResponseRedirect("/calendar")
+        return HttpResponseRedirect(f"{reverse('cal:calendar')}?month={month}")
     return HttpResponseForbidden()
 class BookingsView(PermissionRequiredMixin, generic.ListView):
     model = Booking

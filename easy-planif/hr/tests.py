@@ -345,6 +345,44 @@ class WorkDayViewTest(TestCase):
         self.assertEqual(self.entry.status, WorkEntry.Status.APPROVED)
         self.assertEqual(self.entry.approved_by, self.staff)
 
+    def test_staff_can_remove_work_entry(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            "/hr/time-entries/2026-10-08/",
+            {"entry_id": self.entry.pk, "action": "delete"},
+        )
+
+        self.assertRedirects(response, "/hr/time-entries/2026-10-08/")
+        self.assertFalse(WorkEntry.objects.filter(pk=self.entry.pk).exists())
+
+    def test_staff_can_remove_approved_unpaid_entry(self):
+        self.entry.status = WorkEntry.Status.APPROVED
+        self.entry.approved_by = self.staff
+        self.entry.save(update_fields=["status", "approved_by"])
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            "/hr/time-entries/2026-10-08/",
+            {"entry_id": self.entry.pk, "action": "delete"},
+        )
+
+        self.assertRedirects(response, "/hr/time-entries/2026-10-08/")
+        self.assertFalse(WorkEntry.objects.filter(pk=self.entry.pk).exists())
+
+    def test_staff_cannot_remove_paid_entry(self):
+        self.entry.is_paid = True
+        self.entry.save(update_fields=["is_paid"])
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            "/hr/time-entries/2026-10-08/",
+            {"entry_id": self.entry.pk, "action": "delete"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(WorkEntry.objects.filter(pk=self.entry.pk).exists())
+
     def test_staff_cannot_edit_paid_entry(self):
         self.entry.is_paid = True
         self.entry.save(update_fields=["is_paid"])
