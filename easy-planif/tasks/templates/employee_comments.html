@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+  <title>Django Calendar App</title>
+  {% load django_bootstrap5 %}
+  {% bootstrap_css %}
+  {% bootstrap_javascript %}
+</head>
+<body>
+  <div class="container">
+  {% if user.is_authenticated %}
+  {% include "menu.html" %}
+  <h1 class="my-4">Comments</h1>
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'tasks:comments' %}">Comments</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ employee.user }}</li>
+    </ol>
+  </nav>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <strong>{{ employee.user }}</strong> ({{ employee.employee_number }})
+    </div>
+    <div class="card-body">
+      {% if comments %}
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Comment</th>
+            <th>Author</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comment in comments %}
+            <tr>
+              <td>{{ comment.date }}</td>
+              <td>{{ comment.type }}</td>
+              <td>{{ comment.comment }}</td>
+              <td>{{ comment.instructor }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p class="text-muted mb-0">No comments yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">Back</a>
+  {% endif %}
+  </div>
+</body>
+</html>

@@ -9,6 +9,7 @@ urlpatterns = [
     path('authorizations/<int:employee_id>', views.EmployeeAuthorizationsView.as_view(), name='employee_authorizations'),
     path('addAuthorization', views.add_authorization, name='addAuthorization'),
     path('comments', views.CommentsView.as_view(), name='comments'),
+    path('comments/<int:employee_id>', views.EmployeeCommentsView.as_view(), name='employee_comments'),
     path('addComment', views.add_comment, name='addComment'),
     path('commentTypes', views.CommentTypeView.as_view(), name='commentTypes'),
     path('addCommentType', views.add_comment_type, name='addCommentType'),

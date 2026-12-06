@@ -4,7 +4,7 @@ from django.urls import reverse
 from accounts.models import CustomUser
 from django.db import IntegrityError
 
-from .models import Tasks, Authorizations
+from .models import Tasks, Authorizations, CommentType, Comment
 
 class TasksTest(TestCase):
     def setUp(self):
@@ -125,4 +125,94 @@ class TrainerViewsTest(TestCase):
         plain = CustomUser.objects.create_user(username="plain", password="secret")
         self.client.force_login(plain)
         response = self.client.get(reverse("tasks:authorizations"))
+        self.assertEqual(response.status_code, 403)
+
+
+class CommentsViewsTest(TestCase):
+    """Comments: employee list with count/filter, per-employee detail."""
+
+    def setUp(self):
+        self.trainer = CustomUser.objects.create_user(
+            username="trainer", password="secret"
+        )
+        trainer_perm = Permission.objects.get(
+            codename="Trainer", content_type__model="authorizations"
+        )
+        self.trainer.user_permissions.add(trainer_perm)
+        from hr.models import Employee
+
+        self.employee = Employee.objects.create(
+            user=self.trainer,
+            employee_number="E1",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        self.comment_type = CommentType.objects.create(comment_type="note")
+        Comment.objects.create(
+            employee=self.trainer,
+            comment="First",
+            type=self.comment_type,
+            instructor=self.trainer,
+        )
+
+    def test_comments_index_lists_employees_with_counts(self):
+        self.client.force_login(self.trainer)
+        response = self.client.get(reverse("tasks:comments"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "1 comment")
+
+    def test_comments_index_filter(self):
+        other = CustomUser.objects.create_user(username="other", password="secret")
+        Comment.objects.create(
+            employee=other,
+            comment="About other",
+            type=self.comment_type,
+            instructor=self.trainer,
+        )
+        self.client.force_login(self.trainer)
+        response = self.client.get(reverse("tasks:comments"), {"q": "other"})
+        self.assertContains(response, "other")
+        self.assertNotContains(response, self.employee.employee_number)
+
+    def test_employee_comments_detail_newest_first(self):
+        second = Comment.objects.create(
+            employee=self.trainer,
+            comment="Second",
+            type=self.comment_type,
+            instructor=self.trainer,
+        )
+        self.client.force_login(self.trainer)
+        response = self.client.get(
+            reverse("tasks:employee_comments", args=[self.employee.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "First")
+        self.assertContains(response, "Second")
+        # newest first
+        self.assertLess(
+            response.content.decode().index("Second"),
+            response.content.decode().index("First"),
+        )
+
+    def test_employee_comments_empty(self):
+        other = CustomUser.objects.create_user(username="someone", password="secret")
+        from hr.models import Employee
+
+        employee = Employee.objects.create(
+            user=other,
+            employee_number="E2",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        self.client.force_login(self.trainer)
+        response = self.client.get(
+            reverse("tasks:employee_comments", args=[employee.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No comments yet.")
+
+    def test_comments_require_trainer_permission(self):
+        plain = CustomUser.objects.create_user(username="plain", password="secret")
+        self.client.force_login(plain)
+        response = self.client.get(reverse("tasks:comments"))
         self.assertEqual(response.status_code, 403)

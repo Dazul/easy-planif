@@ -37,19 +37,59 @@ class TasksView(generic.ListView):
         context['tasks'] = mark_safe(d)
         return context
 
-class CommentsView(PermissionRequiredMixin, generic.ListView):
-    model = Comment
+class CommentsView(PermissionRequiredMixin, generic.View):
+    """List of employees; clicking one opens their comments."""
+
     template_name = 'comments.html'
     permission_required = 'tasks.Trainer'
     raise_exception = True
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        d = ''
-        for t in Comment.objects.all():
-            d += f'<tr><td>{t.employee}</td><td>{t.comment}</td><td>{t.type}</td><td>{t.instructor}</td><td>{t.date}</td></tr>'
-        context['comments'] = mark_safe(d)
-        return context
+    def get(self, request, *args, **kwargs):
+        employees = (
+            Employee.objects.select_related('user').order_by('user__username')
+        )
+        query = (request.GET.get('q') or '').strip()
+        if query:
+            employees = employees.filter(
+                Q(user__username__icontains=query)
+                | Q(user__first_name__icontains=query)
+                | Q(user__last_name__icontains=query)
+                | Q(employee_number__icontains=query)
+            )
+        context = {
+            'employees': [
+                {
+                    'employee': e,
+                    'comment_count': e.user.comment_employee.count(),
+                }
+                for e in employees
+            ],
+            'query': query,
+        }
+        return render(request, self.template_name, context)
+
+
+class EmployeeCommentsView(PermissionRequiredMixin, generic.View):
+    """All comments about one employee, newest first."""
+
+    template_name = 'employee_comments.html'
+    permission_required = 'tasks.Trainer'
+    raise_exception = True
+
+    def get(self, request, employee_id, *args, **kwargs):
+        employee = get_object_or_404(
+            Employee.objects.select_related('user'), pk=employee_id
+        )
+        comments = (
+            Comment.objects.filter(employee=employee.user)
+            .select_related('type', 'instructor')
+            .order_by('-date', '-id')
+        )
+        context = {
+            'employee': employee,
+            'comments': comments,
+        }
+        return render(request, self.template_name, context)
 
 class AuthorizationsView(PermissionRequiredMixin, generic.View):
     """List of employees; clicking one opens their task authorizations
