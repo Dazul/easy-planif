@@ -1,7 +1,7 @@
 from accounts.models import CustomUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from tasks.models import Tasks, Authorizations
 
 class Event(models.Model):
@@ -155,6 +155,15 @@ class Booking(models.Model):
     price_total = models.FloatField()
     comments = models.TextField(blank=True, null=True)
     meal_comments = models.TextField(blank=True, null=True)
+    is_confirmed = models.BooleanField(default=False)
+    is_cancelled = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="created_bookings",
+    )
     last_author = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, blank=True, null=True)
 
     class Meta:
@@ -171,3 +180,87 @@ class Booking(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+    @transaction.atomic
+    def save_with_audit(self, actor):
+        is_new = self.pk is None
+        previous = None
+        if not is_new:
+            previous = Booking.objects.select_for_update().get(pk=self.pk)
+
+        self.last_author = actor
+        if is_new:
+            self.created_by = actor
+
+        self.save()
+        current_values = self.audit_values()
+        if is_new:
+            changes = {
+                field: {"old": None, "new": value}
+                for field, value in current_values.items()
+            }
+            action = BookingHistory.Action.CREATED
+        else:
+            previous_values = previous.audit_values()
+            changes = {
+                field: {"old": previous_values[field], "new": value}
+                for field, value in current_values.items()
+                if previous_values[field] != value
+            }
+            action = BookingHistory.Action.MODIFIED
+
+        if changes:
+            BookingHistory.objects.create(
+                booking=self,
+                changed_by=actor,
+                action=action,
+                changes=changes,
+            )
+
+    def audit_values(self):
+        excluded_fields = {"id", "created_by", "last_author"}
+        values = {}
+        for field in self._meta.concrete_fields:
+            if field.name in excluded_fields:
+                continue
+            value = getattr(self, field.attname)
+            if hasattr(value, "isoformat"):
+                value = value.isoformat()
+            values[field.name] = value
+        return values
+
+
+class BookingHistory(models.Model):
+    class Action(models.TextChoices):
+        CREATED = "created", "Created"
+        MODIFIED = "modified", "Modified"
+
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.CASCADE,
+        related_name="history",
+    )
+    changed_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="booking_changes",
+    )
+    changed_at = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=10, choices=Action.choices)
+    changes = models.JSONField(default=dict)
+
+    @property
+    def formatted_changes(self):
+        return [
+            {
+                "field": Booking._meta.get_field(field).verbose_name,
+                "old": values["old"],
+                "new": values["new"],
+            }
+            for field, values in self.changes.items()
+        ]
+
+    class Meta:
+        ordering = ["-changed_at", "-pk"]

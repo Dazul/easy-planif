@@ -792,6 +792,19 @@ class BookingsViewTest(TestCase):
         # color code from the booking type as the entry background
         self.assertContains(response, 'background-color: #ff0000;')
 
+    def test_cancelled_booking_is_greyed_out_in_calendar(self):
+        self.booking.is_cancelled = True
+        self.booking.save()
+        self.client.force_login(self.viewer)
+
+        response = self.client.get(self.url(month="2019-10"))
+
+        self.assertContains(
+            response,
+            "background-color: #e0e0e0; color: #666666; text-decoration: line-through;",
+        )
+        self.assertContains(response, "(cancelled)")
+
     def test_booking_without_type_rendered_neutral(self):
         Booking.objects.create(
             booking_name="No type party",
@@ -906,6 +919,66 @@ class BookingDetailEditTest(TestCase):
         self.booking.refresh_from_db()
         self.assertEqual(self.booking.booking_name, "Renamed group")
         self.assertEqual(self.booking.last_author, self.manager)
+
+    def test_edit_tracks_confirmation_cancellation_and_history(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.post(
+            reverse("cal:booking_edit", args=[self.booking.id]),
+            {
+                "booking_name": "Class of 2019",
+                "booking_type": self.bt.id,
+                "date": "2019-10-05",
+                "come_all_weather": "on",
+                "hour_start": "10:00",
+                "hour_end": "20:00",
+                "group_leader_name": "Boby",
+                "group_leader_address": "home",
+                "group_leader_email": "boby@home.com",
+                "nbr_adult": "10",
+                "nbr_child": "10",
+                "nbr_wheelchair": "0",
+                "price_adult": "10",
+                "price_child": "10",
+                "meal_included": "on",
+                "meal_price_adult": "12",
+                "meal_price_child": "6",
+                "price_total": "380",
+                "is_confirmed": "on",
+                "is_cancelled": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.booking.refresh_from_db()
+        history = self.booking.history.get(
+            action="modified",
+            changed_by=self.manager,
+        )
+        self.assertTrue(self.booking.is_confirmed)
+        self.assertTrue(self.booking.is_cancelled)
+        self.assertEqual(self.booking.last_author, self.manager)
+        self.assertIn("is_confirmed", history.changes)
+        self.assertEqual(history.changes["is_confirmed"], {"old": False, "new": True})
+        self.assertIn("is_cancelled", history.changes)
+        self.assertIsNotNone(history.changed_at)
+
+    def test_booking_detail_shows_audit_history(self):
+        self.booking.created_by = self.manager
+        self.booking.save(update_fields=["created_by"])
+        self.booking.is_confirmed = True
+        self.booking.save_with_audit(self.manager)
+        self.client.force_login(self.viewer)
+
+        response = self.client.get(
+            reverse("cal:booking_detail", args=[self.booking.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Created by")
+        self.assertContains(response, "Change history")
+        self.assertContains(response, "Modified")
+        self.assertContains(response, "is confirmed")
 
     def test_viewer_cannot_edit_booking(self):
         self.client.force_login(self.viewer)
@@ -1038,6 +1111,12 @@ class BookingPriceAutocomputeTest(TestCase):
             response, "/bookings", fetch_redirect_response=False
         )
         self.assertEqual(Booking.objects.count(), 1)
+        booking = Booking.objects.get()
+        self.assertEqual(booking.created_by, self.manager)
+        self.assertEqual(booking.last_author, self.manager)
+        history = booking.history.get(action="created")
+        self.assertEqual(history.changed_by, self.manager)
+        self.assertEqual(history.changes["booking_name"]["new"], "G1")
 
     def test_tampered_total_rejected(self):
         response = self.client.post(
