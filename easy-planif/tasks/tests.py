@@ -52,6 +52,65 @@ class TrainerViewsTest(TestCase):
         response = self.client.get(reverse("tasks:authorizations"))
         self.assertEqual(response.status_code, 200)
 
+    def test_authorization_matrix_shows_cells_and_saves(self):
+        from hr.models import Employee
+
+        employee = Employee.objects.create(
+            user=self.trainer,
+            employee_number="E1",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        other = CustomUser.objects.create_user(username="other", password="secret")
+        Employee.objects.create(
+            user=other,
+            employee_number="E2",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        Authorizations.objects.create(user=other, task=self.task)
+
+        # GET: matrix renders one row per employee, checked cells for
+        # existing authorizations
+        self.client.force_login(self.trainer)
+        response = self.client.get(reverse("tasks:authorizations"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'value="{other.id}-{self.task.id}"')
+        self.assertContains(response, "checked")
+
+        # POST: re-check the full set of boxes to save
+        response = self.client.post(
+            reverse("tasks:authorizations"),
+            {
+                "authorizations": [
+                    f"{employee.user.id}-{self.task.id}",
+                ]
+            },
+        )
+        self.assertRedirects(response, "/authorizations", fetch_redirect_response=False)
+        self.assertEqual(
+            list(
+                Authorizations.objects.values_list("user_id", "task_id")
+            ),
+            [(employee.user.id, self.task.id)],
+        )
+
+    def test_post_clears_unchecked_boxes(self):
+        from hr.models import Employee
+
+        employee = Employee.objects.create(
+            user=self.trainer,
+            employee_number="E1",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        Authorizations.objects.create(user=self.trainer, task=self.task)
+
+        self.client.force_login(self.trainer)
+        response = self.client.post(reverse("tasks:authorizations"), {})
+        self.assertRedirects(response, "/authorizations", fetch_redirect_response=False)
+        self.assertEqual(Authorizations.objects.count(), 0)
+
     def test_trainer_sees_add_authorization_form(self):
         self.client.force_login(self.trainer)
         response = self.client.get(reverse("tasks:addAuthorization"))

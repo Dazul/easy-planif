@@ -8,6 +8,8 @@ from django.http import HttpResponseRedirect
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from accounts.models import CustomUser
+from hr.models import Employee
 
 from .models import Tasks, Authorizations, CommentType, Comment
 from .forms import AddTaskForm, AddAuthorizationForm, AddCommentTypeForm, AddCommentForm
@@ -47,19 +49,72 @@ class CommentsView(PermissionRequiredMixin, generic.ListView):
         context['comments'] = mark_safe(d)
         return context
 
-class AuthorizationsView(PermissionRequiredMixin, generic.ListView):
-    model = Authorizations
+class AuthorizationsView(PermissionRequiredMixin, generic.View):
+    """Matrix of users x tasks with checkboxes: one page to view and
+    edit every task authorization (replaces the flat add-only list)."""
     template_name = 'authorizations.html'
     permission_required = 'tasks.Trainer'
     raise_exception = True
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        d = ''
-        for t in Authorizations.objects.all():
-            d += f'<tr><td> {t.user} </td><td> {t.task} </td></tr>'
-        context['authorizations'] = mark_safe(d)
-        return context
+    def get(self, request, *args, **kwargs):
+        context = {
+            'task_columns': list(Tasks.objects.order_by('task_name')),
+            'self_id': request.user.id,
+        }
+        auths = set(Authorizations.objects.values_list('user_id', 'task_id'))
+        user_rows = []
+        employees = (
+            Employee.objects.select_related('user').order_by('user__username')
+        )
+        for employee in employees:
+            user = employee.user
+            user_rows.append({
+                'user': user,
+                'cells': [
+                    (task, (user.id, task.id) in auths)
+                    for task in context['task_columns']
+                ],
+            })
+        context['user_rows'] = user_rows
+        return render(request, self.template_name, context)
+
+    def post(self, request, *args, **kwargs):
+        """Replace the authorization matrix with the submitted
+        checkboxes."""
+        selected = set()
+        for value in request.POST.getlist('authorizations'):
+            try:
+                user_id, task_id = (int(x) for x in value.split('-', 1))
+            except ValueError:
+                continue
+            selected.add((user_id, task_id))
+        valid_users = set(CustomUser.objects.values_list('id', flat=True))
+        valid_tasks = set(Tasks.objects.values_list('id', flat=True))
+        selected = {
+            (u, t) for u, t in selected
+            if u in valid_users and t in valid_tasks
+        }
+
+        # delete the pairs that are checked no more, keep/create the rest
+        existing = set(Authorizations.objects.values_list('user_id', 'task_id'))
+        for user_id, task_id in existing - selected:
+            Authorizations.objects.filter(
+                user_id=user_id, task_id=task_id
+            ).delete()
+        for user_id, task_id in selected - existing:
+            Authorizations.objects.create(user_id=user_id, task_id=task_id)
+        return HttpResponseRedirect('/authorizations')
+
+@permission_required('tasks.Trainer', raise_exception=True)
+def add_authorization(request):
+    if request.method == "POST":
+        form = AddAuthorizationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return HttpResponseRedirect("/authorizations")
+    else:
+        form = AddAuthorizationForm()
+    return render(request, "addAuthorization.html", {"form": form})
 
 class CommentTypeView(generic.ListView):
     model = CommentType
@@ -90,17 +145,6 @@ def add_task(request):
     else:
         form = AddTaskForm()
     return render(request, "addTask.html", {"form": form})
-
-@permission_required('tasks.Trainer', raise_exception=True)
-def add_authorization(request):
-    if request.method == "POST":
-        form = AddAuthorizationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return HttpResponseRedirect("/authorizations")
-    else:
-        form = AddAuthorizationForm()
-    return render(request, "addAuthorization.html", {"form": form})
 
 @permission_required('tasks.Trainer', raise_exception=True)
 def add_comment(request):

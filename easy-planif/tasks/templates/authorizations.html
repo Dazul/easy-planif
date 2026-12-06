@@ -15,14 +15,43 @@
   <div class="container">
   {% if user.is_authenticated %}
   {% include "menu.html" %}
-  <div class="clearfix">
-  <a href="addAuthorization">Add Authorization</a>
-  </div>
-  <div class="clearfix">
-  <table class="table"><tr><th>User</th><th>Task</th></tr>
-  {{ authorizations }}
-  </table>
-  </div>
+  <h1 class="my-4">Task authorizations</h1>
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>User</th>
+          {% for task in task_columns %}
+            <th class="text-center">{{ task }}</th>
+          {% empty %}
+            <th>No tasks defined</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in user_rows %}
+          <tr>
+            <td>{{ row.user }}</td>
+            {% for task, checked in row.cells %}
+              <td class="text-center">
+                <input type="checkbox" name="authorizations"
+                       id="auth-{{ row.user.id }}-{{ task.id }}"
+                       value="{{ row.user.id }}-{{ task.id }}"
+                       aria-label="{{ row.user }} {{ task }}"
+                       {% if checked %}checked{% endif %}>
+              </td>
+            {% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">No users.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
   {% endif %}
   </div>
 </body>
