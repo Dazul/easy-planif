@@ -283,6 +283,26 @@ class UpdateEventTest(TestCase):
         self.assertFalse(self.available_event.is_if_needed)
         self.assertEqual(self.available_event.tasks, self.task)
 
+    def test_planner_can_remove_employee_day_and_keep_planning_context(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+                "week_date": "2019-10-07",
+                "task": self.task.pk,
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            f"/planning?week_date=2019-10-07&task={self.task.pk}",
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(Event.objects.filter(pk=self.available_event.pk).exists())
+
     def test_missing_permission_is_forbidden(self):
         self.client.force_login(self.worker)
         response = self.post_update()
@@ -361,6 +381,7 @@ class PlanningRenderingTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<select")
+        self.assertContains(response, "Remove day")
         self.assertContains(response, '<option value="1">T1</option>')
         self.assertContains(response, '<option value="2">T2</option>')
         self.assertNotContains(response, "quick-assign")
@@ -413,7 +434,10 @@ class PlanningRenderingTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "---")
         # 'other' row must not contain a submit box
-        self.assertNotContains(response, 'name="event_id" value="2"')
+        self.assertEqual(
+            response.content.decode().count('name="task_id" value="1"'),
+            1,
+        )
 
 
 class PlanningUserStatsTest(TestCase):
@@ -584,8 +608,14 @@ class ToggleIfNeededTest(TestCase):
 
     def test_owner_can_toggle_to_if_needed(self):
         self.client.force_login(self.owner)
-        response = self.client.get(self.url(self.event))
-        self.assertRedirects(response, "/calendar", fetch_redirect_response=False)
+        response = self.client.get(
+            self.url(self.event) + "&month=2019-10"
+        )
+        self.assertRedirects(
+            response,
+            "/calendar/?month=2019-10",
+            fetch_redirect_response=False,
+        )
         self.event.refresh_from_db()
         self.assertTrue(self.event.is_if_needed)
 
@@ -593,10 +623,30 @@ class ToggleIfNeededTest(TestCase):
         self.event.is_if_needed = True
         self.event.save()
         self.client.force_login(self.owner)
-        self.client.get(self.url(self.event))
+        response = self.client.get(
+            self.url(self.event) + "&month=2019-10"
+        )
+        self.assertRedirects(
+            response,
+            "/calendar/?month=2019-10",
+            fetch_redirect_response=False,
+        )
         # cycling from "if needed" removes the availability entirely
         with self.assertRaises(Event.DoesNotExist):
             Event.objects.get(pk=self.event.pk)
+
+    def test_calendar_toggle_link_preserves_displayed_month(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("cal:calendar"),
+            {"month": "2019-10"},
+        )
+
+        self.assertIn(
+            f"toggle_if_needed?event_id={self.event.pk}&month=2019-10",
+            response.content.decode(),
+        )
 
     def test_other_user_cannot_toggle(self):
         self.client.force_login(self.other)

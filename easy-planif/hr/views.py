@@ -449,6 +449,10 @@ class WorkDayView(
             )
 
         action = request.POST.get("action", "approve")
+        if action == "delete":
+            entry.delete()
+            return self.redirect_to_day(request, work_date)
+
         if action == "modify":
             try:
                 entry.reopen_for_modification()
