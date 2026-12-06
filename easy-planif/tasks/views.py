@@ -210,26 +210,26 @@ def add_task(request):
 
 @permission_required('tasks.Trainer', raise_exception=True)
 def add_comment(request):
-    employee_id = request.GET.get("employee") or request.POST.get("employee")
+    employee_id = request.GET.get("employee")
     if request.method == "POST":
         form = AddCommentForm(request.POST)
         if form.is_valid():
             comment = form.save(commit=False)
             comment.instructor = request.user
             comment.save()
-            if employee_id:
-                return HttpResponseRedirect(
-                    reverse(
-                        "tasks:employee_comments",
-                        args=[employee_id],
-                    )
-                )
-            return HttpResponseRedirect(reverse("tasks:comments"))
+            # land back on the commented employee's page
+            try:
+                employee = Employee.objects.get(user=comment.employee)
+            except Employee.DoesNotExist:
+                return HttpResponseRedirect(reverse("tasks:comments"))
+            return HttpResponseRedirect(
+                reverse("tasks:employee_comments", args=[employee.pk])
+            )
     else:
         initial = {}
         if employee_id:
             employee = get_object_or_404(Employee, pk=employee_id)
-            initial["employee"] = employee
+            initial["employee"] = employee.user
         form = AddCommentForm(initial=initial)
     return render(request, "addComment.html", {"form": form})
 

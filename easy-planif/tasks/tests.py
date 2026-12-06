@@ -252,17 +252,26 @@ class AddCommentContextTest(TestCase):
 
     def test_submit_redirects_back_to_employee_comments(self):
         self.client.force_login(self.trainer)
+        # make sure user id != employee id to catch user/employee mix-ups
+        other = CustomUser.objects.create_user(username="other", password="x")
+        from hr.models import Employee
+
+        Employee.objects.create(
+            user=other, employee_number="E-other",
+            hourly_rate=1, hired_on="2020-01-01",
+        )
         response = self.client.post(
             reverse("tasks:addComment"),
             {
-                "employee": self.employee.user.pk,
+                "employee": other.pk,
                 "comment": "Hello",
                 "type": self.comment_type.pk,
             },
         )
+        employee = Employee.objects.get(user=other)
         self.assertRedirects(
             response,
-            reverse("tasks:employee_comments", args=[self.employee.pk]),
+            reverse("tasks:employee_comments", args=[employee.pk]),
             fetch_redirect_response=False,
         )
         comment = Comment.objects.get()
