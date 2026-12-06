@@ -52,64 +52,69 @@ class TrainerViewsTest(TestCase):
         response = self.client.get(reverse("tasks:authorizations"))
         self.assertEqual(response.status_code, 200)
 
-    def test_authorization_matrix_shows_cells_and_saves(self):
+    def _make_employee(self, user, number):
         from hr.models import Employee
 
-        employee = Employee.objects.create(
-            user=self.trainer,
-            employee_number="E1",
+        return Employee.objects.create(
+            user=user,
+            employee_number=number,
             hourly_rate=20,
             hired_on="2020-01-01",
         )
+
+    def test_authorization_list_shows_employees_with_counts(self):
+        employee = self._make_employee(self.trainer, "E1")
         other = CustomUser.objects.create_user(username="other", password="secret")
-        Employee.objects.create(
-            user=other,
-            employee_number="E2",
-            hourly_rate=20,
-            hired_on="2020-01-01",
-        )
+        self._make_employee(other, "E2")
         Authorizations.objects.create(user=other, task=self.task)
 
-        # GET: matrix renders one row per employee, checked cells for
-        # existing authorizations
         self.client.force_login(self.trainer)
         response = self.client.get(reverse("tasks:authorizations"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, f'value="{other.id}-{self.task.id}"')
-        self.assertContains(response, "checked")
+        self.assertContains(response, "other")
+        self.assertContains(response, "1 task")
+        self.assertContains(response, "0 tasks")
 
-        # POST: re-check the full set of boxes to save
-        response = self.client.post(
-            reverse("tasks:authorizations"),
-            {
-                "authorizations": [
-                    f"{employee.user.id}-{self.task.id}",
-                ]
-            },
-        )
-        self.assertRedirects(response, "/authorizations", fetch_redirect_response=False)
-        self.assertEqual(
-            list(
-                Authorizations.objects.values_list("user_id", "task_id")
-            ),
-            [(employee.user.id, self.task.id)],
-        )
-
-    def test_post_clears_unchecked_boxes(self):
-        from hr.models import Employee
-
-        employee = Employee.objects.create(
-            user=self.trainer,
-            employee_number="E1",
-            hourly_rate=20,
-            hired_on="2020-01-01",
-        )
-        Authorizations.objects.create(user=self.trainer, task=self.task)
+    def test_authorization_list_filter(self):
+        alice = CustomUser.objects.create_user(username="alice", password="secret")
+        self._make_employee(alice, "E-alice")
+        bob = CustomUser.objects.create_user(username="bob", password="secret")
+        self._make_employee(bob, "E-bob")
 
         self.client.force_login(self.trainer)
-        response = self.client.post(reverse("tasks:authorizations"), {})
-        self.assertRedirects(response, "/authorizations", fetch_redirect_response=False)
-        self.assertEqual(Authorizations.objects.count(), 0)
+        response = self.client.get(
+            reverse("tasks:authorizations"), {"q": "alice"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "alice")
+        self.assertNotContains(response, "bob")
+
+    def test_employee_authorization_page_saves_checkboxes(self):
+        employee = self._make_employee(self.trainer, "E1")
+        task_b = Tasks.objects.create(task_name="T2")
+        url = reverse("tasks:employee_authorizations", args=[employee.pk])
+
+        self.client.force_login(self.trainer)
+        response = self.client.post(url, {"tasks": [str(self.task.pk)]})
+        self.assertRedirects(
+            response, url, fetch_redirect_response=False
+        )
+        ids = set(self.trainer.authorizations_set.values_list("task_id", flat=True))
+        self.assertEqual(ids, {self.task.pk})
+
+        # swap task, then clear everything
+        self.client.post(url, {"tasks": [str(task_b.pk)]})
+        ids = set(self.trainer.authorizations_set.values_list("task_id", flat=True))
+        self.assertEqual(ids, {task_b.pk})
+        self.client.post(url, {})
+        self.assertEqual(self.trainer.authorizations_set.count(), 0)
+
+    def test_employee_authorization_invalid_ids_ignored(self):
+        employee = self._make_employee(self.trainer, "E1")
+        url = reverse("tasks:employee_authorizations", args=[employee.pk])
+        self.client.force_login(self.trainer)
+        self.client.post(url, {"tasks": ["abc", "99999"]})
+        self.assertEqual(self.trainer.authorizations_set.count(), 0)
 
     def test_trainer_sees_add_authorization_form(self):
         self.client.force_login(self.trainer)

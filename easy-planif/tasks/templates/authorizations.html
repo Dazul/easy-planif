@@ -16,42 +16,39 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <h1 class="my-4">Task authorizations</h1>
-  <form method="post">
-    {% csrf_token %}
-    <div class="table-responsive">
-    <table class="table table-striped align-middle">
-      <thead>
-        <tr>
-          <th>User</th>
-          {% for task in task_columns %}
-            <th class="text-center">{{ task }}</th>
-          {% empty %}
-            <th>No tasks defined</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in user_rows %}
-          <tr>
-            <td>{{ row.user }}</td>
-            {% for task, checked in row.cells %}
-              <td class="text-center">
-                <input type="checkbox" name="authorizations"
-                       id="auth-{{ row.user.id }}-{{ task.id }}"
-                       value="{{ row.user.id }}-{{ task.id }}"
-                       aria-label="{{ row.user }} {{ task }}"
-                       {% if checked %}checked{% endif %}>
-              </td>
-            {% endfor %}
-          </tr>
-        {% empty %}
-          <tr><td colspan="2">No users.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    </div>
-    <button type="submit" class="btn btn-primary">Save</button>
+
+  <form method="get" class="mb-3 d-flex gap-2" role="search">
+    <input class="form-control" type="search" name="q" value="{{ query }}"
+           placeholder="Search an employee..." aria-label="Search an employee">
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+    {% if query %}<a class="btn btn-outline-secondary" href="{% url 'tasks:authorizations' %}">Clear</a>{% endif %}
   </form>
+
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Employee number</th>
+        <th class="text-end">Authorized tasks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in employees %}
+        <tr>
+          <td>{{ row.employee.user }}</td>
+          <td>{{ row.employee.employee_number }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary"
+               href="{% url 'tasks:employee_authorizations' row.employee.pk %}">
+              {{ row.authorization_count }} task{{ row.authorization_count|pluralize }}
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No employee matches "{{ query }}".</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
   {% endif %}
   </div>
 </body>

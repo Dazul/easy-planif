@@ -6,6 +6,7 @@ urlpatterns = [
     path('tasks', views.TasksView.as_view(), name='tasks'),
     path('addTask', views.add_task, name='add_task'),
     path('authorizations', views.AuthorizationsView.as_view(), name='authorizations'),
+    path('authorizations/<int:employee_id>', views.EmployeeAuthorizationsView.as_view(), name='employee_authorizations'),
     path('addAuthorization', views.add_authorization, name='addAuthorization'),
     path('comments', views.CommentsView.as_view(), name='comments'),
     path('addComment', views.add_comment, name='addComment'),

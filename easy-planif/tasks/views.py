@@ -1,10 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.views import generic
 from django.utils.safestring import mark_safe
 from django.http import HttpResponseRedirect
+from django.urls import reverse
+from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -50,60 +52,80 @@ class CommentsView(PermissionRequiredMixin, generic.ListView):
         return context
 
 class AuthorizationsView(PermissionRequiredMixin, generic.View):
-    """Matrix of users x tasks with checkboxes: one page to view and
-    edit every task authorization (replaces the flat add-only list)."""
+    """List of employees; clicking one opens their task authorizations
+    (matrix of a single user was unreadable with many employees)."""
+
     template_name = 'authorizations.html'
     permission_required = 'tasks.Trainer'
     raise_exception = True
 
     def get(self, request, *args, **kwargs):
-        context = {
-            'task_columns': list(Tasks.objects.order_by('task_name')),
-            'self_id': request.user.id,
-        }
-        auths = set(Authorizations.objects.values_list('user_id', 'task_id'))
-        user_rows = []
         employees = (
             Employee.objects.select_related('user').order_by('user__username')
         )
-        for employee in employees:
-            user = employee.user
-            user_rows.append({
-                'user': user,
-                'cells': [
-                    (task, (user.id, task.id) in auths)
-                    for task in context['task_columns']
-                ],
-            })
-        context['user_rows'] = user_rows
+        query = (request.GET.get('q') or '').strip()
+        if query:
+            employees = employees.filter(
+                Q(user__username__icontains=query)
+                | Q(user__first_name__icontains=query)
+                | Q(user__last_name__icontains=query)
+                | Q(employee_number__icontains=query)
+            )
+        context = {
+            'employees': [
+                {
+                    'employee': e,
+                    'authorization_count': e.user.authorizations_set.count(),
+                }
+                for e in employees
+            ],
+            'query': query,
+        }
         return render(request, self.template_name, context)
 
-    def post(self, request, *args, **kwargs):
-        """Replace the authorization matrix with the submitted
-        checkboxes."""
-        selected = set()
-        for value in request.POST.getlist('authorizations'):
+
+class EmployeeAuthorizationsView(PermissionRequiredMixin, generic.View):
+    """Task authorizations of a single employee, edited as checkboxes
+    (same layout as the HR access page)."""
+
+    template_name = 'employee_authorizations.html'
+    permission_required = 'tasks.Trainer'
+    raise_exception = True
+
+    def get(self, request, employee_id, *args, **kwargs):
+        employee = get_object_or_404(
+            Employee.objects.select_related('user'), pk=employee_id
+        )
+        context = {
+            'employee': employee,
+            'all_tasks': list(Tasks.objects.order_by('task_name')),
+            'authorized_task_ids': list(
+                employee.user.authorizations_set.values_list('task_id', flat=True)
+            ),
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request, employee_id, *args, **kwargs):
+        employee = get_object_or_404(
+            Employee.objects.select_related('user'), pk=employee_id
+        )
+        user = employee.user
+
+        selected_ids = set()
+        for value in request.POST.getlist('tasks'):
             try:
-                user_id, task_id = (int(x) for x in value.split('-', 1))
+                selected_ids.add(int(value))
             except ValueError:
                 continue
-            selected.add((user_id, task_id))
-        valid_users = set(CustomUser.objects.values_list('id', flat=True))
-        valid_tasks = set(Tasks.objects.values_list('id', flat=True))
-        selected = {
-            (u, t) for u, t in selected
-            if u in valid_users and t in valid_tasks
-        }
+        valid_ids = set(Tasks.objects.values_list('id', flat=True))
+        selected_ids &= valid_ids
 
-        # delete the pairs that are checked no more, keep/create the rest
-        existing = set(Authorizations.objects.values_list('user_id', 'task_id'))
-        for user_id, task_id in existing - selected:
-            Authorizations.objects.filter(
-                user_id=user_id, task_id=task_id
-            ).delete()
-        for user_id, task_id in selected - existing:
-            Authorizations.objects.create(user_id=user_id, task_id=task_id)
-        return HttpResponseRedirect('/authorizations')
+        user.authorizations_set.exclude(task_id__in=selected_ids).delete()
+        for task_id in selected_ids:
+            Authorizations.objects.get_or_create(user=user, task_id=task_id)
+        return HttpResponseRedirect(
+            reverse('tasks:employee_authorizations', args=[employee.pk])
+        )
 
 @permission_required('tasks.Trainer', raise_exception=True)
 def add_authorization(request):
