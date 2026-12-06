@@ -149,6 +149,25 @@ class EmployeeAccessViewTest(TestCase):
         self.staff.refresh_from_db()
         self.assertTrue(self.staff.is_staff)
 
+    def test_own_access_change_returns_explicit_403_page(self):
+        Employee.objects.create(
+            user=self.staff, employee_number="E-staff",
+            hourly_rate=20, hired_on="2020-01-01",
+        )
+        url = reverse(
+            "hr:employee_access",
+            args=[Employee.objects.get(user=self.staff).pk],
+        )
+        self.client.force_login(self.staff)
+        response = self.client.post(url, {"access_flags": []})
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(
+            response,
+            "You cannot change your own access level.",
+            status_code=403,
+        )
+        self.assertContains(response, "Permission denied", status_code=403)
+
     def test_superuser_protected(self):
         superuser = CustomUser.objects.create_superuser(
             username="root", password="secret"
