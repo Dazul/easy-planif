@@ -56,6 +56,10 @@
     </div>
   </div>
 
+  <a class="btn btn-primary"
+     href="{% url 'tasks:addComment' %}?employee={{ employee.pk }}">
+    Add a comment for {{ employee.user }}
+  </a>
   <a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">Back</a>
   {% endif %}
   </div>

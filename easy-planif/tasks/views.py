@@ -210,15 +210,27 @@ def add_task(request):
 
 @permission_required('tasks.Trainer', raise_exception=True)
 def add_comment(request):
+    employee_id = request.GET.get("employee") or request.POST.get("employee")
     if request.method == "POST":
         form = AddCommentForm(request.POST)
         if form.is_valid():
             comment = form.save(commit=False)
             comment.instructor = request.user
             comment.save()
-            return HttpResponseRedirect("/comments")
+            if employee_id:
+                return HttpResponseRedirect(
+                    reverse(
+                        "tasks:employee_comments",
+                        args=[employee_id],
+                    )
+                )
+            return HttpResponseRedirect(reverse("tasks:comments"))
     else:
-        form = AddCommentForm()
+        initial = {}
+        if employee_id:
+            employee = get_object_or_404(Employee, pk=employee_id)
+            initial["employee"] = employee
+        form = AddCommentForm(initial=initial)
     return render(request, "addComment.html", {"form": form})
 
 @staff_member_required

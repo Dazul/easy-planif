@@ -216,3 +216,65 @@ class CommentsViewsTest(TestCase):
         self.client.force_login(plain)
         response = self.client.get(reverse("tasks:comments"))
         self.assertEqual(response.status_code, 403)
+
+
+class AddCommentContextTest(TestCase):
+    """The Add-comment page accepts ?employee=<id> to preselect the
+    employee, and redirects back to their comments after saving."""
+
+    def setUp(self):
+        self.trainer = CustomUser.objects.create_user(
+            username="trainer", password="secret"
+        )
+        trainer_perm = Permission.objects.get(
+            codename="Trainer", content_type__model="authorizations"
+        )
+        self.trainer.user_permissions.add(trainer_perm)
+        from hr.models import Employee
+
+        self.employee = Employee.objects.create(
+            user=self.trainer,
+            employee_number="E1",
+            hourly_rate=20,
+            hired_on="2020-01-01",
+        )
+        self.comment_type = CommentType.objects.create(comment_type="note")
+        self.url = reverse("tasks:addComment") + f"?employee={self.employee.pk}"
+
+    def test_employee_presselected_via_get_parameter(self):
+        self.client.force_login(self.trainer)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'<option value="{self.employee.user.pk}" selected>',
+        )
+
+    def test_submit_redirects_back_to_employee_comments(self):
+        self.client.force_login(self.trainer)
+        response = self.client.post(
+            reverse("tasks:addComment"),
+            {
+                "employee": self.employee.user.pk,
+                "comment": "Hello",
+                "type": self.comment_type.pk,
+            },
+        )
+        self.assertRedirects(
+            response,
+            reverse("tasks:employee_comments", args=[self.employee.pk]),
+            fetch_redirect_response=False,
+        )
+        comment = Comment.objects.get()
+        self.assertEqual(comment.comment, "Hello")
+        self.assertEqual(comment.instructor, self.trainer)
+
+    def test_employee_detail_has_add_comment_button(self):
+        self.client.force_login(self.trainer)
+        response = self.client.get(
+            reverse("tasks:employee_comments", args=[self.employee.pk])
+        )
+        self.assertContains(
+            response,
+            f'{reverse("tasks:addComment")}?employee={self.employee.pk}',
+        )
