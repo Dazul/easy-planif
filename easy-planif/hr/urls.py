@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .access import EmployeeAccessView
 
 app_name = 'hr'
 urlpatterns = [
@@ -8,6 +9,11 @@ urlpatterns = [
         'hr/employees/',
         views.EmployeeListView.as_view(),
         name='employee_list',
+    ),
+    path(
+        'hr/employees/<int:employee_id>/access/',
+        EmployeeAccessView.as_view(),
+        name='employee_access',
     ),
     path(
         'hr/time-entries/',

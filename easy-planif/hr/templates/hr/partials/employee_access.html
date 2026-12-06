@@ -1,0 +1,68 @@
+<h1 class="my-4">Employee access</h1>
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'hr:employee_list' %}">Employees</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ employee.user }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-header">Employee</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item"><strong>{{ employee.user }}</strong></li>
+        <li class="list-group-item">Number: {{ employee.employee_number }}</li>
+        <li class="list-group-item">Hired on: {{ employee.hired_on }}</li>
+        <li class="list-group-item">
+          Status: {{ employee.is_active|yesno:"Active,Inactive" }}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="card mb-4">
+        <div class="card-header">Access level</div>
+        <div class="card-body">
+          <p class="text-muted small mb-2">
+            admin: HR and setup management; formateur: manages groups (bookings) and
+            comments; utilisateur: regular access.
+          </p>
+          {% for level, label in access_levels %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="access_level"
+                     id="level-{{ level }}" value="{{ level }}"
+                     {% if level == current_level %}checked{% endif %}>
+              <label class="form-check-label" for="level-{{ level }}">{{ label }}</label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Task authorizations</div>
+        <div class="card-body">
+          {% for task in all_tasks %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="tasks"
+                     id="task-{{ task.pk }}" value="{{ task.pk }}"
+                     {% if task.pk in authorized_task_ids %}checked{% endif %}>
+              <label class="form-check-label" for="task-{{ task.pk }}">{{ task }}</label>
+            </div>
+          {% empty %}
+            <p class="text-muted mb-0">No tasks defined.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-outline-secondary"
+         href="{% url 'hr:employee_list' %}">Back to employees</a>
+    </form>
+  </div>
+</div>
