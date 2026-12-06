@@ -13,11 +13,13 @@ from .views import StaffRequiredMixin
 # Access levels, mapped onto the primitives the app already uses:
 #   admin     -> is_staff (HR + setup menus, staff-gated pages)
 #                + formateur permissions (trainer, bookings, tasks)
-#   formateur -> tasks.Trainer + cal.bookings_view + cal.bookings_manager
-#                (manages groups [bookings] and comments, no staff area)
+#   formateur -> tasks.Trainer (manages authorizations and comments)
+#   reservation -> cal.bookings_view + cal.bookings_manager
+#                (sees and creates bookings, no trainer/staff rights)
 #   utilisateur -> none of the above, personal area only
 ACCESS_LEVELS = [
     ("utilisateur", "Utilisateur"),
+    ("reservation", "Reservation"),
     ("formateur", "Formateur"),
     ("admin", "Admin"),
 ]
@@ -43,33 +45,43 @@ def _current_access_level(user):
     """Derive the display level from a user's current grants."""
     if user.is_staff:
         return "admin"
-    if user.has_perm("tasks.Trainer") or user.has_perm("cal.bookings_view"):
+    if user.has_perm("tasks.Trainer"):
         return "formateur"
+    if user.has_perm("cal.bookings_view"):
+        return "reservation"
     return "utilisateur"
 
 
 def _apply_level(user, level):
-    """Set is_staff and the formateur permissions according to level."""
+    """Set is_staff and the level permissions according to level."""
     perms = _permission_codenames()
-    formateur_perms = [
-        p for p in (perms["trainer"], perms["bookings_view"], perms["bookings_manager"]) if p
+    booking_perms = [
+        p
+        for p in (perms["bookings_view"], perms["bookings_manager"])
+        if p
     ]
+    trainer_perms = [p for p in (perms["trainer"],) if p]
+    assign_task = perms["assign_task"]
+
     if level == "admin":
         user.is_staff = True
-        for p in formateur_perms + [perms["assign_task"]]:
-            if p:
-                user.user_permissions.add(p)
+        for p in booking_perms + trainer_perms + [assign_task]:
+            user.user_permissions.add(p)
     elif level == "formateur":
         user.is_staff = False
-        for p in formateur_perms:
-            if p:
-                user.user_permissions.add(p)
-        user.user_permissions.remove(perms["assign_task"])
+        for p in trainer_perms:
+            user.user_permissions.add(p)
+        user.user_permissions.remove(assign_task)
+    elif level == "reservation":
+        user.is_staff = False
+        for p in booking_perms:
+            user.user_permissions.add(p)
+        for p in trainer_perms + [assign_task]:
+            user.user_permissions.remove(p)
     else:  # utilisateur
         user.is_staff = False
-        for p in formateur_perms + [perms["assign_task"]]:
-            if p:
-                user.user_permissions.remove(p)
+        for p in booking_perms + trainer_perms + [assign_task]:
+            user.user_permissions.remove(p)
     user.save()
 
 
@@ -110,7 +122,7 @@ class EmployeeAccessView(StaffRequiredMixin, View):
             raise PermissionDenied("Superuser access is managed in the admin.")
 
         level = request.POST.get("access_level")
-        if level not in ("utilisateur", "formateur", "admin"):
+        if level not in ("utilisateur", "reservation", "formateur", "admin"):
             raise PermissionDenied("Unknown access level.")
 
         _apply_level(user, level)

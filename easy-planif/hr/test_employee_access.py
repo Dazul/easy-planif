@@ -53,6 +53,7 @@ class EmployeeAccessViewTest(TestCase):
         response = self.client.get(self.url())
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "target")
+        self.assertContains(response, "Reservation")
         self.assertContains(response, "Formateur")
         self.assertContains(response, ">A</label>")
         self.assertContains(response, ">B</label>")
@@ -74,8 +75,18 @@ class EmployeeAccessViewTest(TestCase):
         self.target_user.refresh_from_db()
         self.assertFalse(self.target_user.is_staff)
         self.assertTrue(self.target_user.has_perm("tasks.Trainer"))
+        self.assertFalse(self.target_user.has_perm("cal.bookings_view"))
+        self.assertFalse(self.target_user.has_perm("cal.bookings_manager"))
+        self.assertFalse(self.target_user.has_perm("cal.assign_task"))
+
+    def test_promote_to_reservation(self):
+        response = self.post_level("reservation")
+        self.assertRedirects(response, self.url(), fetch_redirect_response=False)
+        self.target_user.refresh_from_db()
+        self.assertFalse(self.target_user.is_staff)
         self.assertTrue(self.target_user.has_perm("cal.bookings_view"))
         self.assertTrue(self.target_user.has_perm("cal.bookings_manager"))
+        self.assertFalse(self.target_user.has_perm("tasks.Trainer"))
         self.assertFalse(self.target_user.has_perm("cal.assign_task"))
 
     def test_promote_to_admin(self):
@@ -85,6 +96,7 @@ class EmployeeAccessViewTest(TestCase):
         self.assertTrue(self.target_user.is_staff)
         self.assertTrue(self.target_user.has_perm("tasks.Trainer"))
         self.assertTrue(self.target_user.has_perm("cal.assign_task"))
+        self.assertTrue(self.target_user.has_perm("cal.bookings_view"))
 
     def test_demote_to_utilisateur_strips_everything(self):
         # start from admin
@@ -98,7 +110,7 @@ class EmployeeAccessViewTest(TestCase):
         # page reflects the derived level
         self.client.force_login(self.staff)
         response = self.client.get(self.url())
-        self.assertContains(response, "checked")
+        self.assertContains(response, 'id="level-utilisateur"')
 
     # --- self-protection ---
 
@@ -136,6 +148,22 @@ class EmployeeAccessViewTest(TestCase):
     def test_unknown_level_rejected(self):
         response = self.post_level("boss")
         self.assertEqual(response.status_code, 403)
+
+    def test_derived_level_displayed(self):
+        # grant bookings perms directly; the page must show the
+        # reservation level as current
+        self.target_user.user_permissions.add(
+            Permission.objects.get(content_type__app_label="cal", codename="bookings_view")
+        )
+        self.client.force_login(self.staff)
+        response = self.client.get(self.url())
+        html = response.content.decode()
+        import re
+
+        m = re.search(
+            r'id="level-reservation"[^>]*value="reservation"[^>]*checked', html
+        )
+        self.assertIsNotNone(m, "reservation radio should be the checked one")
 
     # --- authorizations editing ---
 
