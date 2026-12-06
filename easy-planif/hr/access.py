@@ -10,18 +10,19 @@ from tasks.models import Tasks, Authorizations
 from .views import StaffRequiredMixin
 
 
-# Access levels, mapped onto the primitives the app already uses:
-#   admin     -> is_staff (HR + setup menus, staff-gated pages)
-#                + formateur permissions (trainer, bookings, tasks)
-#   formateur -> tasks.Trainer (manages authorizations and comments)
+# Access flags, mapped onto the primitives the app already uses.
+# They are NOT mutually exclusive: a user can be reservation and
+# formateur at the same time (client requirement). Admin is a
+# superset: it includes the formateur and reservation rights.
+#   admin      -> is_staff + assign_task + Trainer + bookings
+#   formateur  -> tasks.Trainer (manages authorizations and comments)
 #   reservation -> cal.bookings_view + cal.bookings_manager
-#                (sees and creates bookings, no trainer/staff rights)
-#   utilisateur -> none of the above, personal area only
-ACCESS_LEVELS = [
-    ("utilisateur", "Utilisateur"),
-    ("reservation", "Reservation"),
-    ("formateur", "Formateur"),
-    ("admin", "Admin"),
+#                 (sees and creates bookings)
+#   utilisateur -> nothing checked (implicit)
+LEVEL_FLAGS = [
+    ("reservation", "Reservation", "Sees and creates bookings"),
+    ("formateur", "Formateur", "Manages authorizations and comments"),
+    ("admin", "Admin", "HR and setup management"),
 ]
 
 
@@ -41,19 +42,19 @@ def _permission_codenames():
     }
 
 
-def _current_access_level(user):
-    """Derive the display level from a user's current grants."""
-    if user.is_staff:
-        return "admin"
-    if user.has_perm("tasks.Trainer"):
-        return "formateur"
-    if user.has_perm("cal.bookings_view"):
-        return "reservation"
-    return "utilisateur"
+def _current_flags(user):
+    """Derive the checked access flags from a user's grants."""
+    return {
+        "admin": user.is_staff,
+        "formateur": user.has_perm("tasks.Trainer"),
+        "reservation": user.has_perm("cal.bookings_view"),
+    }
 
 
-def _apply_level(user, level):
-    """Set is_staff and the level permissions according to level."""
+def _apply_flags(user, selected):
+    """Set is_staff and the permissions according to the checked
+    access flags. Flags are independent; nothing checked means plain
+    utilisateur. Admin is a superset (formateur + reservation)."""
     perms = _permission_codenames()
     booking_perms = [
         p
@@ -63,25 +64,29 @@ def _apply_level(user, level):
     trainer_perms = [p for p in (perms["trainer"],) if p]
     assign_task = perms["assign_task"]
 
-    if level == "admin":
+    if "admin" in selected:
         user.is_staff = True
-        for p in booking_perms + trainer_perms + [assign_task]:
-            user.user_permissions.add(p)
-    elif level == "formateur":
+        if assign_task:
+            user.user_permissions.add(assign_task)
+    else:
         user.is_staff = False
+        if assign_task:
+            user.user_permissions.remove(assign_task)
+
+    if "formateur" in selected or "admin" in selected:
         for p in trainer_perms:
             user.user_permissions.add(p)
-        user.user_permissions.remove(assign_task)
-    elif level == "reservation":
-        user.is_staff = False
+    else:
+        for p in trainer_perms:
+            user.user_permissions.remove(p)
+
+    if "reservation" in selected or "admin" in selected:
         for p in booking_perms:
             user.user_permissions.add(p)
-        for p in trainer_perms + [assign_task]:
+    else:
+        for p in booking_perms:
             user.user_permissions.remove(p)
-    else:  # utilisateur
-        user.is_staff = False
-        for p in booking_perms + trainer_perms + [assign_task]:
-            user.user_permissions.remove(p)
+
     user.save()
 
 
@@ -100,8 +105,12 @@ class EmployeeAccessView(StaffRequiredMixin, View):
             self.template_name,
             {
                 "employee": employee,
-                "access_levels": ACCESS_LEVELS,
-                "current_level": _current_access_level(employee.user),
+                "level_flags": LEVEL_FLAGS,
+                "current_flags": [
+                    flag
+                    for flag, enabled in _current_flags(employee.user).items()
+                    if enabled
+                ],
                 "all_tasks": Tasks.objects.all(),
                 "authorized_task_ids": list(
                     employee.user.authorizations_set.values_list("task_id", flat=True)
@@ -121,11 +130,11 @@ class EmployeeAccessView(StaffRequiredMixin, View):
         if user.is_superuser:
             raise PermissionDenied("Superuser access is managed in the admin.")
 
-        level = request.POST.get("access_level")
-        if level not in ("utilisateur", "reservation", "formateur", "admin"):
-            raise PermissionDenied("Unknown access level.")
-
-        _apply_level(user, level)
+        level = request.POST.getlist("access_flags")
+        for flag in level:
+            if flag not in ("reservation", "formateur", "admin"):
+                raise PermissionDenied("Unknown access flag.")
+        _apply_flags(user, set(level))
 
         # re-grant task authorizations from the checkboxes
         selected_ids = set()
