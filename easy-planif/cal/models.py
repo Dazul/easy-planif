@@ -9,6 +9,7 @@ class Event(models.Model):
     tasks = models.ForeignKey(Tasks, on_delete=models.CASCADE, blank=True, null=True)
     is_available = models.BooleanField(default=True)
     is_if_needed = models.BooleanField(default=False)
+    assignment_was_if_needed = models.BooleanField(default=False, editable=False)
     date = models.DateTimeField()
     is_replaceable = models.BooleanField(default=False)
 

@@ -183,7 +183,15 @@ def create_event(request):
 def update_event(request):
     event = get_object_or_404(Event, id=request.POST.get('event_id'))
     if request.POST.get("action") == "delete":
-        event.delete()
+        if event.is_available:
+            event.delete()
+        else:
+            event.is_available = True
+            event.is_if_needed = event.assignment_was_if_needed
+            event.assignment_was_if_needed = False
+            event.is_replaceable = False
+            event.tasks = None
+            event.save()
         return_path = reverse("cal:planning")
         query = {}
         week_date = request.POST.get("week_date")
@@ -197,6 +205,8 @@ def update_event(request):
         return HttpResponseRedirect(return_path)
 
     task = get_object_or_404(Tasks, id=request.POST.get('task_id'))
+    if event.is_available:
+        event.assignment_was_if_needed = event.is_if_needed
     event.is_available = False
     event.is_if_needed = False
     event.tasks = task

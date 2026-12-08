@@ -282,6 +282,7 @@ class UpdateEventTest(TestCase):
         self.assertFalse(self.available_event.is_available)
         self.assertFalse(self.available_event.is_if_needed)
         self.assertEqual(self.available_event.tasks, self.task)
+        self.assertTrue(self.available_event.assignment_was_if_needed)
 
     def test_planner_can_remove_employee_day_and_keep_planning_context(self):
         self.client.force_login(self.planner)
@@ -302,6 +303,42 @@ class UpdateEventTest(TestCase):
             fetch_redirect_response=False,
         )
         self.assertFalse(Event.objects.filter(pk=self.available_event.pk).exists())
+
+    def test_removing_assignment_restores_standard_availability(self):
+        self.client.force_login(self.planner)
+        self.post_update()
+
+        self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+            },
+        )
+
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertFalse(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
+
+    def test_removing_assignment_restores_if_needed_availability(self):
+        self.available_event.is_if_needed = True
+        self.available_event.save()
+        self.client.force_login(self.planner)
+        self.post_update()
+
+        self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+            },
+        )
+
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertTrue(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
 
     def test_missing_permission_is_forbidden(self):
         self.client.force_login(self.worker)
