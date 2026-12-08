@@ -1,5 +1,66 @@
 {% extends 'cal/base.html' %}
 {% block content %}
+<form class="row g-2 align-items-end my-3" method="get" action="{% url 'cal:planning' %}">
+    <div class="col-auto">
+        <label class="form-label" for="week_date">Week of</label>
+        <input class="form-control" type="date" id="week_date" name="week_date"
+               value="{{ week_start|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="filter_user">Employee</label>
+        <select class="form-select" id="filter_user" name="filter_user">
+            <option value="">All employees</option>
+            {% for planning_user in planning_users %}
+                <option value="{{ planning_user.pk }}"
+                    {% if planning_filters.filter_user == planning_user.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ planning_user.get_full_name|default:planning_user.username }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="filter_task">Task</label>
+        <select class="form-select" id="filter_task" name="filter_task">
+            <option value="">All tasks</option>
+            {% for task in tasks %}
+                <option value="{{ task.pk }}"
+                    {% if planning_filters.filter_task == task.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ task.role_group }} - {{ task.task_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="filter_role_group">Role group</label>
+        <select class="form-select" id="filter_role_group" name="filter_role_group">
+            <option value="">All role groups</option>
+            {% regroup tasks by role_group as task_groups %}
+            {% for group in task_groups %}
+                <option value="{{ group.grouper }}"
+                    {% if planning_filters.filter_role_group == group.grouper %}selected{% endif %}>
+                    {{ group.grouper }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="filter_day">Day</label>
+        <select class="form-select" id="filter_day" name="filter_day">
+            <option value="">Whole week</option>
+            {% for day_value, day_label in day_choices %}
+                <option value="{{ day_value }}"
+                    {% if planning_filters.filter_day == day_value %}selected{% endif %}>
+                    {{ day_label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        <a class="btn btn-outline-secondary"
+           href="{% url 'cal:planning' %}?week_date={{ week_start|date:'Y-m-d' }}">Clear</a>
+    </div>
+</form>
 <div class="clearfix">
     <nav class="navbar">
 	<a class="btn btn-info left" href="{% url 'cal:planning' %}?{{ prev_week }}"> Previous Week </a>

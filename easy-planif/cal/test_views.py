@@ -549,11 +549,69 @@ class PlanningRenderingTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         # dropdown replaced by a one-click quick-assign box
-        self.assertNotContains(response, "<select")
+        self.assertNotContains(response, '<select name="task_id"')
         self.assertContains(response, "quick-assign")
         # submits the selected task directly
         self.assertContains(response, f'name="task_id" value="{self.t1.id}"')
         self.assertContains(response, ">T1</button>")
+
+    def test_employee_filter_limits_planning_rows(self):
+        other = CustomUser.objects.create_user(username="other", password="secret")
+        Event.objects.create(
+            user=other,
+            date=datetime(2019, 10, 7, tzinfo=timezone.utc),
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_user": str(other.pk),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<td style="height:30px;">other')
+        self.assertNotContains(response, '<td style="height:30px;">worker')
+
+    def test_task_filter_includes_available_authorized_employees(self):
+        unauthorized = CustomUser.objects.create_user(
+            username="unauthorized", password="secret"
+        )
+        Event.objects.create(
+            user=unauthorized,
+            date=datetime(2019, 10, 7, tzinfo=timezone.utc),
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_task": str(self.t1.pk),
+            },
+        )
+
+        self.assertContains(response, '<td style="height:30px;">worker')
+        self.assertNotContains(
+            response, '<td style="height:30px;">unauthorized'
+        )
+
+    def test_role_group_filter_and_day_filter(self):
+        self.t1.role_group = "Drivers"
+        self.t1.save()
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_role_group": "Drivers",
+                "filter_day": "1",
+            },
+        )
+
+        self.assertContains(response, '<td style="height:30px;">worker')
+        self.assertContains(response, "2019-10-08")
+        self.assertNotContains(response, "2019-10-07<br>")
 
     def test_if_needed_shows_info_and_assignment_form(self):
         self.available.is_if_needed = True

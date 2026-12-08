@@ -12,6 +12,7 @@ from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
+from accounts.models import CustomUser
 
 from .forms import EventForm, AddBookingForm, AddBookingTypeForm
 from .models import Event, Booking, BookingType, ReplacementRequest
@@ -113,18 +114,63 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
         # use today's date for the calendar
         today = get_date_week(self.request.GET.get('week_date', None))
         monday = today - timedelta(days=today.weekday())
+        week_end = monday + timedelta(days=7)
 
         week_dates = [monday + timedelta(days=i) for i in range(7)]
 
         tasks = Tasks.objects.order_by("role_group", "task_name")
+        filter_names = (
+            "filter_user",
+            "filter_task",
+            "filter_role_group",
+            "filter_day",
+        )
+        filters = {
+            name: self.request.GET.get(name, "")
+            for name in filter_names
+        }
+        users = (
+            CustomUser.objects.filter(
+                event__date__gte=monday,
+                event__date__lt=week_end,
+            )
+            .distinct()
+            .order_by("username")
+        )
 
         cal = PlanningCalendar()
         # Call the formatmonth method, which returns our calendar as a table
         html_cal = cal.formatweek(week_dates,  context['view'].request)
         context['calendar'] = mark_safe(html_cal)
         context['tasks'] = tasks
-        context['prev_week'] = prev_week(today)
-        context['next_week'] = next_week(today)
+        context['planning_users'] = users
+        context['planning_filters'] = filters
+        context['week_start'] = monday
+        context['day_choices'] = (
+            ("0", "Monday"),
+            ("1", "Tuesday"),
+            ("2", "Wednesday"),
+            ("3", "Thursday"),
+            ("4", "Friday"),
+            ("5", "Saturday"),
+            ("6", "Sunday"),
+        )
+
+        def navigation_query(week_delta):
+            anchor = today + timedelta(days=week_delta)
+            query = {
+                name: value
+                for name, value in filters.items()
+                if value
+            }
+            selected_task = self.request.GET.get("task")
+            if selected_task:
+                query["task"] = selected_task
+            query["week_date"] = anchor.strftime("%Y-%m-%d")
+            return urlencode(query)
+
+        context['prev_week'] = navigation_query(-7)
+        context['next_week'] = navigation_query(7)
 
         return context
 
@@ -200,6 +246,15 @@ def update_event(request):
             query["week_date"] = week_date
         if task and task != "None":
             query["task"] = task
+        for filter_name in (
+            "filter_user",
+            "filter_task",
+            "filter_role_group",
+            "filter_day",
+        ):
+            filter_value = request.POST.get(filter_name)
+            if filter_value:
+                query[filter_name] = filter_value
         if query:
             return_path += "?" + urlencode(query)
         return HttpResponseRedirect(return_path)
@@ -219,6 +274,15 @@ def update_event(request):
         query["week_date"] = week_date
     if selected_task and selected_task != "None":
         query["task"] = selected_task
+    for filter_name in (
+        "filter_user",
+        "filter_task",
+        "filter_role_group",
+        "filter_day",
+    ):
+        filter_value = request.POST.get(filter_name)
+        if filter_value:
+            query[filter_name] = filter_value
     if query:
         return_path += "?" + urlencode(query)
     return HttpResponseRedirect(return_path)

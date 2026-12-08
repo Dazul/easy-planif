@@ -200,12 +200,101 @@ class PlanningCalendar(GlobalCalendar):
     def __init__(self):
         super().__init__()
 
+    @staticmethod
+    def planning_filters(request):
+        return {
+            name: request.GET.get(name, "")
+            for name in (
+                "task",
+                "filter_user",
+                "filter_task",
+                "filter_role_group",
+                "filter_day",
+            )
+        }
+
+    @staticmethod
+    def eligible_users_for_task(events, task_id):
+        assigned_users = set(
+            events.filter(is_available=False, tasks_id=task_id)
+            .values_list("user_id", flat=True)
+        )
+        available_users = set(
+            events.filter(is_available=True).values_list("user_id", flat=True)
+        )
+        available_authorized_users = set(
+            Authorizations.objects.filter(
+                task_id=task_id,
+                user_id__in=available_users,
+            ).values_list("user_id", flat=True)
+        )
+        eligible_users = assigned_users | available_authorized_users
+
+        if Tasks.objects.filter(pk=task_id, counts_independently=True).exists():
+            working_users = set(
+                events.filter(is_available=False).values_list("user_id", flat=True)
+            )
+            independently_authorized_users = set(
+                Authorizations.objects.filter(
+                    task_id=task_id,
+                    user_id__in=working_users,
+                ).values_list("user_id", flat=True)
+            )
+            eligible_users |= independently_authorized_users
+        return eligible_users
+
+    @staticmethod
+    def eligible_users_for_role_group(events, role_group):
+        group_task_ids = set(
+            Tasks.objects.filter(role_group=role_group)
+            .values_list("id", flat=True)
+        )
+        independent_task_ids = set(
+            Tasks.objects.filter(
+                role_group=role_group,
+                counts_independently=True,
+            ).values_list("id", flat=True)
+        )
+        assigned_users = set(
+            events.filter(
+                is_available=False,
+                tasks__role_group=role_group,
+            ).values_list("user_id", flat=True)
+        )
+        working_users = set(
+            events.filter(is_available=False).values_list("user_id", flat=True)
+        )
+        independently_authorized_users = set(
+            Authorizations.objects.filter(
+                task_id__in=independent_task_ids,
+                user_id__in=working_users,
+            ).values_list("user_id", flat=True)
+        )
+        available_users = set(
+            events.filter(is_available=True).values_list("user_id", flat=True)
+        )
+        available_authorized_users = set(
+            Authorizations.objects.filter(
+                task_id__in=group_task_ids,
+                user_id__in=available_users,
+            ).values_list("user_id", flat=True)
+        )
+        return (
+            assigned_users
+            | independently_authorized_users
+            | available_authorized_users
+        )
+
     def define_form(self, event_id, request):
         user = CustomUser.objects.get(id=Event.objects.get(id=event_id).user_id)
         auths = Authorizations.objects.all().filter(user=user)
         week_date = request.GET.get('week_date')
         selected_task_id = request.GET.get('task')
-        context = {'event_id': event_id, 'week_date': week_date}
+        context = {
+            'event_id': event_id,
+            'week_date': week_date,
+            'planning_filters': self.planning_filters(request),
+        }
         if selected_task_id is not None:
             # A task is chosen in the header: replace the dropdown with a
             # one-click quick-assign box for that task.
@@ -231,6 +320,7 @@ class PlanningCalendar(GlobalCalendar):
             "event_id": event_id,
             "week_date": request.GET.get("week_date"),
             "task": request.GET.get("task"),
+            "planning_filters": PlanningCalendar.planning_filters(request),
         }
         return render_to_string(
             "cal/remove_planning_day.html",
@@ -320,10 +410,47 @@ class PlanningCalendar(GlobalCalendar):
                 for group in role_groups
             }
 
+        filter_sets = []
+        filter_user = request.GET.get("filter_user", "")
+        if filter_user:
+            if filter_user.isdigit():
+                filter_sets.append({int(filter_user)})
+            else:
+                filter_sets.append(set())
+
+        filter_task = request.GET.get("filter_task", "")
+        if filter_task:
+            if filter_task.isdigit():
+                filter_sets.append(
+                    self.eligible_users_for_task(events, int(filter_task))
+                )
+            else:
+                filter_sets.append(set())
+
+        filter_role_group = request.GET.get("filter_role_group", "")
+        if filter_role_group:
+            filter_sets.append(
+                self.eligible_users_for_role_group(events, filter_role_group)
+            )
+
+        if filter_sets:
+            visible_user_ids = set.intersection(*filter_sets)
+            display_events = events.filter(user_id__in=visible_user_ids)
+        else:
+            display_events = events
+
+        filter_day = request.GET.get("filter_day", "")
+        if filter_day in {str(day) for day in range(7)}:
+            visible_days = [
+                day for day in theweek if str(day.weekday()) == filter_day
+            ]
+        else:
+            visible_days = theweek
+
         week = '<table border="0" cellpadding="0" cellspacing="0" class="calendar">\n'
-        week += self.weekheader(theweek, role_counts)
+        week += self.weekheader(visible_days, role_counts)
         users = {}
-        for event in events:
+        for event in display_events:
             if event.user.id not in users.keys():
                 users[event.user.id] = event.user
         for uid, user in users.items():
@@ -332,8 +459,8 @@ class PlanningCalendar(GlobalCalendar):
             if stats:
                 name_cell += f' <span class="user-stats">({stats})</span>'
             week += f'<tr><td style="height:30px;">{name_cell}</td>'
-            for d in theweek:
-                week += self.formatday(d.day, events, uid, request)
+            for d in visible_days:
+                week += self.formatday(d.day, display_events, uid, request)
             week += '</tr>'
         return week
 
