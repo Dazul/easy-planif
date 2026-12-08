@@ -1,14 +1,27 @@
 <div class="d-flex justify-content-between align-items-center my-4">
-  <a class="btn btn-outline-primary"
-     href="?year={{ previous_year }}&month={{ previous_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Previous</a>
-  <h1>{% if employee_calendar %}My working time - {% endif %}{{ calendar_month|date:"F Y" }}</h1>
-  <a class="btn btn-outline-primary"
-     href="?year={{ next_year }}&month={{ next_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Next</a>
+  {% if calendar_is_week %}
+    <a class="btn btn-outline-primary"
+       href="?view=week&week_date={{ calendar_week_previous|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Previous week</a>
+    <h1>{% if employee_calendar %}My working time - {% endif %}{{ calendar_week_start|date:"M j" }}–{{ calendar_week_end|date:"M j, Y" }}</h1>
+    <a class="btn btn-outline-primary"
+       href="?view=week&week_date={{ calendar_week_next|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Next week</a>
+  {% else %}
+    <a class="btn btn-outline-primary"
+       href="?year={{ previous_year }}&month={{ previous_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Previous month</a>
+    <h1>{% if employee_calendar %}My working time - {% endif %}{{ calendar_month|date:"F Y" }}</h1>
+    <a class="btn btn-outline-primary"
+       href="?year={{ next_year }}&month={{ next_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Next month</a>
+  {% endif %}
 </div>
 {% if not employee_calendar %}
   <form method="get" class="row g-2 align-items-end mb-3">
-    <input type="hidden" name="year" value="{{ calendar_month|date:'Y' }}">
-    <input type="hidden" name="month" value="{{ calendar_month|date:'n' }}">
+    {% if calendar_is_week %}
+      <input type="hidden" name="view" value="week">
+      <input type="hidden" name="week_date" value="{{ calendar_week_start|date:'Y-m-d' }}">
+    {% else %}
+      <input type="hidden" name="year" value="{{ calendar_month|date:'Y' }}">
+      <input type="hidden" name="month" value="{{ calendar_month|date:'n' }}">
+    {% endif %}
     <div class="col-auto">
       <label class="form-label" for="work-employee">Employee</label>
       <select id="work-employee" name="employee_id" class="form-select"
@@ -21,7 +34,26 @@
         {% endfor %}
       </select>
     </div>
+    <div class="col-auto">
+      {% if calendar_is_week %}
+        <a class="btn btn-outline-secondary"
+           href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Month view</a>
+      {% else %}
+        <a class="btn btn-outline-secondary"
+           href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Week view</a>
+      {% endif %}
+    </div>
   </form>
+{% else %}
+  <div class="mb-3">
+    {% if calendar_is_week %}
+      <a class="btn btn-outline-secondary"
+         href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}">Month view</a>
+    {% else %}
+      <a class="btn btn-outline-secondary"
+         href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}">Week view</a>
+    {% endif %}
+  </div>
 {% endif %}
 <table class="table table-bordered">
   <thead>
@@ -36,7 +68,7 @@
         {% for day in week %}
           <td class="calendar-day calendar-day-{{ day.day_state }} {% if not day.is_current_month %}text-muted{% endif %}"
               style="height: 120px; vertical-align: top;">
-            <a href="{% if employee_calendar %}{% url 'hr:employee_work_day' work_date=day.date|date:'Y-m-d' %}{% else %}{% url 'hr:work_day' work_date=day.date|date:'Y-m-d' %}{% endif %}{% if work_selected_employee %}?employee_id={{ work_selected_employee.pk }}{% endif %}">
+            <a href="{% if employee_calendar %}{% url 'hr:employee_work_day' work_date=day.date|date:'Y-m-d' %}{% else %}{% url 'hr:work_day' work_date=day.date|date:'Y-m-d' %}{% endif %}{% if calendar_is_week %}?view=week&week_date={{ calendar_week_start|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}{% elif work_selected_employee %}?employee_id={{ work_selected_employee.pk }}{% endif %}">
               <strong>{{ day.date|date:"j" }}</strong>
             </a>
             {% for entry in day.entries %}
