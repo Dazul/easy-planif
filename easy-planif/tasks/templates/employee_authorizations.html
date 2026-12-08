@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+  <title>Django Calendar App</title>
+  {% load django_bootstrap5 %}
+  {% bootstrap_css %}
+  {% bootstrap_javascript %}
+</head>
+<body>
+  <div class="container">
+  {% if user.is_authenticated %}
+  {% include "menu.html" %}
+  <h1 class="my-4">Task authorizations</h1>
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'tasks:authorizations' %}">Authorizations</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ employee.user }}</li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header">
+          <strong>{{ employee.user }}</strong> ({{ employee.employee_number }})
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {% for task in all_tasks %}
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="tasks"
+                       id="task-{{ task.pk }}" value="{{ task.pk }}"
+                       {% if task.pk in authorized_task_ids %}checked{% endif %}>
+                <label class="form-check-label" for="task-{{ task.pk }}">{{ task }}</label>
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">No tasks defined.</p>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary mt-3">Save</button>
+            <a class="btn btn-outline-secondary mt-3"
+               href="{% url 'tasks:authorizations' %}">Back</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  </div>
+</body>
+</html>

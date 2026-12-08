@@ -8,6 +8,7 @@
       <th>Hired on</th>
       <th>Left on</th>
       <th>Status</th>
+      <th>Access</th>
     </tr>
   </thead>
   <tbody>
@@ -19,9 +20,15 @@
         <td>{{ employee.hired_on }}</td>
         <td>{{ employee.left_on|default:"-" }}</td>
         <td>{{ employee.is_active|yesno:"Active,Inactive" }}</td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary"
+             href="{% url 'hr:employee_access' employee_id=employee.pk %}">
+            Manage access
+          </a>
+        </td>
       </tr>
     {% empty %}
-      <tr><td colspan="6">No employees found.</td></tr>
+      <tr><td colspan="7">No employees found.</td></tr>
     {% endfor %}
   </tbody>
 </table>
