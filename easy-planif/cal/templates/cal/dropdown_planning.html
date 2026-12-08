@@ -5,8 +5,13 @@
     <input type="hidden" name="task" value={{task}}>
     <select name="task_id" id="task_id" required onchange="this.form.submit()">
         <option value="" disabled selected>---</option>
-        {% for task in tasks %}
-            <option value="{{task.id}}">{{task.task_name}}</option>
+        {% regroup tasks by role_group as task_groups %}
+        {% for group in task_groups %}
+            <optgroup label="{{ group.grouper|default:'Other' }}">
+                {% for task in group.list %}
+                    <option value="{{ task.id }}">{{ task.task_name }}</option>
+                {% endfor %}
+            </optgroup>
         {% endfor %}
     </select>
 </form>

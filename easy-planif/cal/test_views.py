@@ -471,6 +471,29 @@ class PlanningRenderingTest(TestCase):
         self.assertContains(response, '<option value="2">T2</option>')
         self.assertNotContains(response, "quick-assign")
 
+    def test_planning_groups_tasks_and_shows_daily_role_headcounts(self):
+        self.t1.role_group = "Drivers"
+        self.t1.save()
+        self.t2.role_group = "First aid"
+        self.t2.save()
+        Event.objects.create(
+            user=self.worker,
+            tasks=self.t1,
+            date=datetime(2019, 10, 8, tzinfo=timezone.utc),
+            is_available=False,
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"), {"week_date": "2019-10-07"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<optgroup label="Drivers">')
+        self.assertContains(response, '<optgroup label="First aid">')
+        self.assertContains(response, "Drivers: 1")
+        self.assertContains(response, "First aid: 0")
+        self.assertContains(response, "dropdown-header")
+
     def test_header_task_shows_quick_assign_box(self):
         response = self.client.get(
             self.planning_url(week_date="2019-10-07", task=self.t1.id)

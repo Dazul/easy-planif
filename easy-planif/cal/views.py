@@ -116,7 +116,7 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
 
         week_dates = [monday + timedelta(days=i) for i in range(7)]
 
-        tasks = Tasks.objects.all()
+        tasks = Tasks.objects.order_by("role_group", "task_name")
 
         cal = PlanningCalendar()
         # Call the formatmonth method, which returns our calendar as a table

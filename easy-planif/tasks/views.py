@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -30,11 +30,7 @@ class TasksView(generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        d = '<ul class="list-group">'
-        for t in Tasks.objects.all():
-            d += f'<li class="list-group-item"> {t.task_name} </li>'
-        d += '</ul>'
-        context['tasks'] = mark_safe(d)
+        context['tasks'] = Tasks.objects.order_by("role_group", "task_name")
         return context
 
 class CommentsView(PermissionRequiredMixin, generic.View):
@@ -207,6 +203,28 @@ def add_task(request):
     else:
         form = AddTaskForm()
     return render(request, "addTask.html", {"form": form})
+
+
+@staff_member_required
+def edit_task(request, pk):
+    task = get_object_or_404(Tasks, pk=pk)
+    if request.method == "POST":
+        form = AddTaskForm(request.POST, instance=task)
+        if form.is_valid():
+            form.save()
+            return redirect("tasks:tasks")
+    else:
+        form = AddTaskForm(instance=task)
+    return render(
+        request,
+        "addTask.html",
+        {
+            "form": form,
+            "page_title": "Edit task",
+            "submit_label": "Save changes",
+            "form_action": reverse("tasks:edit_task", args=[task.pk]),
+        },
+    )
 
 @permission_required('tasks.Trainer', raise_exception=True)
 def add_comment(request):

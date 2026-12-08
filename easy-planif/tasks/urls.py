@@ -5,6 +5,7 @@ app_name = 'tasks'
 urlpatterns = [
     path('tasks', views.TasksView.as_view(), name='tasks'),
     path('addTask', views.add_task, name='add_task'),
+    path('tasks/<int:pk>/edit', views.edit_task, name='edit_task'),
     path('authorizations', views.AuthorizationsView.as_view(), name='authorizations'),
     path('authorizations/<int:employee_id>', views.EmployeeAuthorizationsView.as_view(), name='employee_authorizations'),
     path('addAuthorization', views.add_authorization, name='addAuthorization'),

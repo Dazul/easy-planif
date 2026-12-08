@@ -1,8 +1,10 @@
 from calendar import HTMLCalendar
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.db.models import Count, F, Sum, Value
 from django.db.models.functions import Coalesce
+from django.utils import timezone
+from django.utils.html import escape
 from tasks.models import Tasks, Authorizations
 from accounts.models import CustomUser
 from .models import Event, Booking, ReplacementRequest
@@ -79,7 +81,7 @@ class GlobalCalendar(Calendar):
                     d += f'<li> {event.tasks} </li>'
         return f'<td style="height:30px;"><ul> {d} </ul></td>'
 
-    def weekheader(self, theweek):
+    def weekheader(self, theweek, role_counts=None):
         w = '<tr><th>User</th>'
         booking_totals = {
             row["date"]: row
@@ -104,8 +106,14 @@ class GlobalCalendar(Calendar):
             w += (
                 f'<th>{day.strftime("%Y-%m-%d")}<br>'
                 f'<small>Bookings: {totals["booking_count"]}<br>'
-                f'Expected people: {totals["people_count"]}</small></th>'
+                f'Expected people: {totals["people_count"]}'
             )
+            if role_counts is not None:
+                w += ''.join(
+                    f'<br>{escape(group)}: {role_counts.get(day, {}).get(group, 0)}'
+                    for group in role_counts["groups"]
+                )
+            w += '</small></th>'
         w += '</tr>'
         return w
 
@@ -209,7 +217,10 @@ class PlanningCalendar(GlobalCalendar):
                     )
             # Selected task is not among the user's authorized tasks
             return '---'
-        context['tasks'] = [Tasks.objects.get(id=auth.task_id) for auth in auths]
+        context['tasks'] = sorted(
+            (auth.task for auth in auths.select_related("task")),
+            key=lambda task: (task.role_group, task.task_name),
+        )
         return render_to_string(
             "cal/dropdown_planning.html", context, request=request
         )
@@ -271,9 +282,23 @@ class PlanningCalendar(GlobalCalendar):
         return f"{assigned}/{bookable}"
 
     def formatweek(self, theweek, request):
-        events = Event.objects.filter(date__gte=theweek[0], date__lte=theweek[6])
+        events = Event.objects.filter(
+            date__gte=theweek[0],
+            date__lt=theweek[-1] + timedelta(days=1),
+        ).select_related("user", "tasks")
+        role_groups = sorted(set(Tasks.objects.values_list("role_group", flat=True)))
+        role_counts = {"groups": role_groups}
+        for day in theweek:
+            role_counts[day] = {group: 0 for group in role_groups}
+        for event in events:
+            if not event.is_available and event.tasks_id:
+                day = timezone.localtime(event.date).date()
+                group = event.tasks.role_group or "Other"
+                if day in role_counts:
+                    role_counts[day][group] = role_counts[day].get(group, 0) + 1
+
         week = '<table border="0" cellpadding="0" cellspacing="0" class="calendar">\n'
-        week += self.weekheader(theweek)
+        week += self.weekheader(theweek, role_counts)
         users = {}
         for event in events:
             if event.user.id not in users.keys():

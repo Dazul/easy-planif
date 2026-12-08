@@ -17,6 +17,37 @@ class TasksTest(TestCase):
         self.assertEqual(t1.task_name, "T1")
         self.assertEqual(t2.task_name, "T2")
 
+
+class TaskRoleGroupManagementTest(TestCase):
+    def setUp(self):
+        self.staff = CustomUser.objects.create_user(
+            username="staff", password="secret", is_staff=True
+        )
+        self.task = Tasks.objects.create(task_name="Base")
+        self.client.force_login(self.staff)
+
+    def test_staff_can_assign_role_group_when_creating_task(self):
+        response = self.client.post(
+            reverse("tasks:add_task"),
+            {"task_name": "Rack", "role_group": "Drivers"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            Tasks.objects.filter(task_name="Rack", role_group="Drivers").exists()
+        )
+
+    def test_staff_can_change_role_group_for_existing_task(self):
+        response = self.client.post(
+            reverse("tasks:edit_task", args=[self.task.pk]),
+            {"task_name": "Base", "role_group": "Drivers"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.role_group, "Drivers")
+
+
 class AuthorizationsTest(TestCase):
     def setUp(self):
         CustomUser.objects.create_superuser(username='u1', email='', password='')

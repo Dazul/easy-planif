@@ -3,6 +3,7 @@ from accounts.models import CustomUser
 
 class Tasks(models.Model):
     task_name = models.CharField(max_length=50)
+    role_group = models.CharField(max_length=50, default="Other")
 
     def __str__(self):
         return self.task_name

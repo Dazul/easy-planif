@@ -19,7 +19,23 @@
   <a href="addTask">Add Task</a>
   </div>
   <div class="clearfix">
-  {{ tasks }}
+    <table class="table table-striped">
+      <thead><tr><th>Task</th><th>Role group</th><th></th></tr></thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td>{{ task.task_name }}</td>
+            <td>{{ task.role_group|default:"Other" }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{% url 'tasks:edit_task' pk=task.pk %}">Edit</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No tasks configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
   {% endif %}
   </div>
