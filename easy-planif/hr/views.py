@@ -14,7 +14,7 @@ from django.views import View
 
 from cal.models import ReplacementRequest
 
-from .forms import WorkEntryCreateForm, WorkEntryForm
+from .forms import EmployeeUpdateForm, WorkEntryCreateForm, WorkEntryForm
 from .models import Employee, PayrollPayment, WorkEntry
 from .services import (
     build_month_calendar,
@@ -61,6 +61,48 @@ class EmployeeListView(StaffRequiredMixin, View):
                 "employees": employees,
                 "show_employee_list": True,
             },
+        )
+
+
+class EmployeeUpdateView(StaffRequiredMixin, View):
+    template_name = "hr.html"
+
+    def get_employee(self, employee_id):
+        return get_object_or_404(
+            Employee.objects.select_related("user"),
+            pk=employee_id,
+        )
+
+    def get(self, request, employee_id):
+        employee = self.get_employee(employee_id)
+        return render(
+            request,
+            self.template_name,
+            {
+                "show_employee_edit": True,
+                "employee": employee,
+                "employee_form": EmployeeUpdateForm(instance=employee),
+            },
+        )
+
+    def post(self, request, employee_id):
+        employee = self.get_employee(employee_id)
+        form = EmployeeUpdateForm(
+            request.POST,
+            instance=employee,
+        )
+        if form.is_valid():
+            form.save()
+            return redirect("hr:employee_list")
+        return render(
+            request,
+            self.template_name,
+            {
+                "show_employee_edit": True,
+                "employee": employee,
+                "employee_form": form,
+            },
+            status=400,
         )
 
 
