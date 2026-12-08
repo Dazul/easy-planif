@@ -40,12 +40,17 @@ class TaskRoleGroupManagementTest(TestCase):
     def test_staff_can_change_role_group_for_existing_task(self):
         response = self.client.post(
             reverse("tasks:edit_task", args=[self.task.pk]),
-            {"task_name": "Base", "role_group": "Drivers"},
+            {
+                "task_name": "Base",
+                "role_group": "Drivers",
+                "counts_independently": "on",
+            },
         )
 
         self.assertEqual(response.status_code, 302)
         self.task.refresh_from_db()
         self.assertEqual(self.task.role_group, "Drivers")
+        self.assertTrue(self.task.counts_independently)
 
 
 class AuthorizationsTest(TestCase):

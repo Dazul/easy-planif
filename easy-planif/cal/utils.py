@@ -287,15 +287,38 @@ class PlanningCalendar(GlobalCalendar):
             date__lt=theweek[-1] + timedelta(days=1),
         ).select_related("user", "tasks")
         role_groups = sorted(set(Tasks.objects.values_list("role_group", flat=True)))
-        role_counts = {"groups": role_groups}
-        for day in theweek:
-            role_counts[day] = {group: 0 for group in role_groups}
+        role_users = {day: {} for day in theweek}
+        assigned_user_ids = set()
         for event in events:
             if not event.is_available and event.tasks_id:
                 day = timezone.localtime(event.date).date()
                 group = event.tasks.role_group or "Other"
-                if day in role_counts:
-                    role_counts[day][group] = role_counts[day].get(group, 0) + 1
+                if day in role_users:
+                    role_users[day].setdefault(group, set()).add(event.user_id)
+                    assigned_user_ids.add(event.user_id)
+
+        independent_groups_by_user = {}
+        if assigned_user_ids:
+            independent_authorizations = Authorizations.objects.filter(
+                user_id__in=assigned_user_ids,
+                task__counts_independently=True,
+            ).values_list("user_id", "task__role_group")
+            for user_id, group in independent_authorizations:
+                independent_groups_by_user.setdefault(user_id, set()).add(group)
+
+        for event in events:
+            if not event.is_available and event.tasks_id:
+                day = timezone.localtime(event.date).date()
+                if day in role_users:
+                    for group in independent_groups_by_user.get(event.user_id, ()):
+                        role_users[day].setdefault(group, set()).add(event.user_id)
+
+        role_counts = {"groups": role_groups}
+        for day in theweek:
+            role_counts[day] = {
+                group: len(role_users[day].get(group, set()))
+                for group in role_groups
+            }
 
         week = '<table border="0" cellpadding="0" cellspacing="0" class="calendar">\n'
         week += self.weekheader(theweek, role_counts)

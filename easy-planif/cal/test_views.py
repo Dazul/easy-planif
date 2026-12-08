@@ -475,9 +475,20 @@ class PlanningRenderingTest(TestCase):
         self.t1.role_group = "Drivers"
         self.t1.save()
         self.t2.role_group = "First aid"
+        self.t2.counts_independently = True
         self.t2.save()
         Event.objects.create(
             user=self.worker,
+            tasks=self.t1,
+            date=datetime(2019, 10, 8, tzinfo=timezone.utc),
+            is_available=False,
+        )
+        other_worker = CustomUser.objects.create_user(
+            username="other-worker", password="secret"
+        )
+        Authorizations.objects.create(user=other_worker, task=self.t1)
+        Event.objects.create(
+            user=other_worker,
             tasks=self.t1,
             date=datetime(2019, 10, 8, tzinfo=timezone.utc),
             is_available=False,
@@ -490,8 +501,9 @@ class PlanningRenderingTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<optgroup label="Drivers">')
         self.assertContains(response, '<optgroup label="First aid">')
-        self.assertContains(response, "Drivers: 1")
+        self.assertContains(response, "Drivers: 2")
         self.assertContains(response, "First aid: 0")
+        self.assertContains(response, "First aid: 1")
         self.assertContains(response, "dropdown-header")
 
     def test_header_task_shows_quick_assign_box(self):
