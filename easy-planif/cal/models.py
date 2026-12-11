@@ -2,6 +2,7 @@ from accounts.models import CustomUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
+from django.utils import timezone
 from tasks.models import Tasks, Authorizations
 
 class Event(models.Model):
@@ -98,21 +99,42 @@ class ReplacementRequest(models.Model):
     def validate_replacement(self, reviewed_by):
         """Apply the replacement to the event. Must be called on a
         pending request only."""
-        if self.status != self.Status.PENDING:
-            raise ValidationError("Only pending requests can be validated.")
-        if not Authorizations.objects.filter(
-            user=self.replacement_user, task=self.event.tasks
-        ).exists():
-            raise ValidationError(
-                "The replacement user is not authorized for the task."
+        with transaction.atomic():
+            request = type(self).objects.select_for_update().get(pk=self.pk)
+            if request.status != self.Status.PENDING:
+                raise ValidationError("Only pending requests can be validated.")
+
+            event = Event.objects.select_for_update().get(pk=request.event_id)
+            if not Authorizations.objects.filter(
+                user=request.replacement_user, task=event.tasks
+            ).exists():
+                raise ValidationError(
+                    "The replacement user is not authorized for the task."
+                )
+
+            event_day = timezone.localtime(event.date).date()
+            existing_events = list(
+                Event.objects.select_for_update()
+                .filter(user=request.replacement_user, date__date=event_day)
+                .exclude(pk=event.pk)
             )
-        event = self.event
-        event.user = self.replacement_user
-        event.is_replaceable = False
-        event.save()  # re-runs full_clean(), re-checking authorizations
-        self.status = self.Status.VALIDATED
-        self.reviewed_by = reviewed_by
-        self.save()
+            if any(not existing_event.is_available for existing_event in existing_events):
+                raise ValidationError(
+                    "The replacement user already has an assigned event on this date."
+                )
+
+            event.assignment_was_if_needed = bool(existing_events) and all(
+                existing_event.is_if_needed for existing_event in existing_events
+            )
+            for existing_event in existing_events:
+                existing_event.delete()
+
+            event.user = request.replacement_user
+            event.is_replaceable = False
+            event.save()  # re-runs full_clean(), re-checking authorizations
+            request.status = self.Status.VALIDATED
+            request.reviewed_by = reviewed_by
+            request.save(update_fields=("status", "reviewed_by"))
 
     def refuse_replacement(self, reviewed_by):
         """Refuse the request; the slot becomes takeable again."""
