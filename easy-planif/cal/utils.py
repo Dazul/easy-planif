@@ -323,13 +323,7 @@ class PlanningCalendar(GlobalCalendar):
                     )
             # Selected task is not among the user's authorized tasks
             return '---'
-        context['tasks'] = sorted(
-            (auth.task for auth in auths.select_related("task")),
-            key=lambda task: (task.role_group, task.task_name),
-        )
-        return render_to_string(
-            "cal/dropdown_planning.html", context, request=request
-        )
+        return '---'
 
     @staticmethod
     def event_detail_button(event):

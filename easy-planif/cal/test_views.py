@@ -715,6 +715,19 @@ class PlanningRenderingTest(TestCase):
         self.assertNotContains(response, ">Apply</button>")
         self.assertNotContains(response, "Remove day")
 
+    def test_fast_assignment_without_selected_task_has_no_cell_selector(self):
+        response = self.client.get(
+            self.planning_url(
+                week_date="2019-10-07",
+                quick_assign="1",
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="task"')
+        self.assertNotContains(response, 'name="task_id"')
+        self.assertNotContains(response, ">Assign</button>")
+
     def test_fast_remove_is_shown_for_assigned_events_only(self):
         self.available.is_available = False
         self.available.tasks = self.t1
