@@ -14,7 +14,13 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from accounts.models import CustomUser
 
-from .forms import EventForm, AddBookingForm, AddBookingTypeForm
+from .forms import (
+    EventForm,
+    PlanningEventEditForm,
+    TaskAssignmentForm,
+    AddBookingForm,
+    AddBookingTypeForm,
+)
 from .models import Event, Booking, BookingType, ReplacementRequest
 from .utils import Calendar, GlobalCalendar, PlanningCalendar, ReplacementCalendar, BookingsCalendar
 from tasks.models import Tasks, Authorizations
@@ -118,7 +124,14 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
 
         week_dates = [monday + timedelta(days=i) for i in range(7)]
 
-        tasks = Tasks.objects.order_by("role_group", "task_name")
+        tasks = list(Tasks.objects.order_by("role_group", "task_name"))
+        authorized_user_ids = {}
+        for task_id, user_id in Authorizations.objects.values_list(
+            "task_id", "user_id"
+        ):
+            authorized_user_ids.setdefault(task_id, []).append(user_id)
+        for task in tasks:
+            task.authorized_user_ids = authorized_user_ids.get(task.pk, [])
         filter_names = (
             "filter_user",
             "filter_task",
@@ -129,6 +142,10 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
             name: self.request.GET.get(name, "")
             for name in filter_names
         }
+        selected_task = self.request.GET.get("task", "")
+        quick_assign = self.request.GET.get("quick_assign") == "1"
+        start_time = self.request.GET.get("start_time", "")
+        end_time = self.request.GET.get("end_time", "")
         users = (
             CustomUser.objects.filter(
                 event__date__gte=monday,
@@ -145,6 +162,10 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
         context['tasks'] = tasks
         context['planning_users'] = users
         context['planning_filters'] = filters
+        context['planning_selected_task'] = selected_task
+        context['planning_quick_assign'] = quick_assign
+        context['planning_start_time'] = start_time
+        context['planning_end_time'] = end_time
         context['week_start'] = monday
         context['day_choices'] = (
             ("0", "Monday"),
@@ -166,6 +187,12 @@ class PlanningView(PermissionRequiredMixin, generic.ListView):
             selected_task = self.request.GET.get("task")
             if selected_task:
                 query["task"] = selected_task
+            if quick_assign:
+                query["quick_assign"] = "1"
+            if start_time:
+                query["start_time"] = start_time
+            if end_time:
+                query["end_time"] = end_time
             query["week_date"] = anchor.strftime("%Y-%m-%d")
             return urlencode(query)
 
@@ -237,6 +264,8 @@ def update_event(request):
             event.assignment_was_if_needed = False
             event.is_replaceable = False
             event.tasks = None
+            event.start_time = None
+            event.end_time = None
             event.save()
         return_path = reverse("cal:planning")
         query = {}
@@ -255,16 +284,60 @@ def update_event(request):
             filter_value = request.POST.get(filter_name)
             if filter_value:
                 query[filter_name] = filter_value
+        if request.POST.get("quick_assign") == "1":
+            query["quick_assign"] = "1"
+            for time_name in ("start_time", "end_time"):
+                time_value = request.POST.get(time_name)
+                if time_value:
+                    query[time_name] = time_value
         if query:
             return_path += "?" + urlencode(query)
         return HttpResponseRedirect(return_path)
 
-    task = get_object_or_404(Tasks, id=request.POST.get('task_id'))
+    if request.POST.get("action") == "edit":
+        form = PlanningEventEditForm(request.POST, instance=event)
+        if not form.is_valid():
+            return HttpResponseBadRequest(form.errors.as_json())
+        form.save()
+        return_path = reverse("cal:planning")
+        query = {}
+        week_date = request.POST.get("week_date")
+        selected_task = request.POST.get("task")
+        if week_date and week_date != "None":
+            query["week_date"] = week_date
+        if selected_task and selected_task != "None":
+            query["task"] = selected_task
+        for filter_name in (
+            "filter_user",
+            "filter_task",
+            "filter_role_group",
+            "filter_day",
+        ):
+            filter_value = request.POST.get(filter_name)
+            if filter_value:
+                query[filter_name] = filter_value
+        if request.POST.get("quick_assign") == "1":
+            query["quick_assign"] = "1"
+            for time_name in ("start_time", "end_time"):
+                time_value = request.POST.get(time_name)
+                if time_value:
+                    query[time_name] = time_value
+        if query:
+            return_path += "?" + urlencode(query)
+        return HttpResponseRedirect(return_path)
+
+    assignment_form = TaskAssignmentForm(request.POST)
+    if not assignment_form.is_valid():
+        return HttpResponseBadRequest("Valid task and start/end times are required.")
+
+    task = assignment_form.cleaned_data["task_id"]
     if event.is_available:
         event.assignment_was_if_needed = event.is_if_needed
     event.is_available = False
     event.is_if_needed = False
     event.tasks = task
+    event.start_time = assignment_form.cleaned_data["start_time"]
+    event.end_time = assignment_form.cleaned_data["end_time"]
     event.save()
     return_path = reverse("cal:planning")
     query = {}
@@ -283,6 +356,12 @@ def update_event(request):
         filter_value = request.POST.get(filter_name)
         if filter_value:
             query[filter_name] = filter_value
+    if request.POST.get("quick_assign") == "1":
+        query["quick_assign"] = "1"
+        for time_name in ("start_time", "end_time"):
+            time_value = request.POST.get(time_name)
+            if time_value:
+                query[time_name] = time_value
     if query:
         return_path += "?" + urlencode(query)
     return HttpResponseRedirect(return_path)

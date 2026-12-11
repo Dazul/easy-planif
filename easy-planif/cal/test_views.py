@@ -266,6 +266,8 @@ class UpdateEventTest(TestCase):
             {
                 "event_id": self.available_event.id,
                 "task_id": self.task.id,
+                "start_time": "09:00",
+                "end_time": "17:00",
                 "week_date": week_date,
                 "task": task,
             },
@@ -283,6 +285,102 @@ class UpdateEventTest(TestCase):
         self.assertFalse(self.available_event.is_if_needed)
         self.assertEqual(self.available_event.tasks, self.task)
         self.assertTrue(self.available_event.assignment_was_if_needed)
+        self.assertEqual(self.available_event.start_time, time(9, 0))
+        self.assertEqual(self.available_event.end_time, time(17, 0))
+
+    def test_assignment_requires_valid_start_and_end_times(self):
+        self.client.force_login(self.planner)
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "task_id": self.task.pk,
+                "start_time": "17:00",
+                "end_time": "09:00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertIsNone(self.available_event.tasks)
+
+    def test_modal_edit_saves_employee_date_task_and_hours(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "edit",
+                "user": self.planner.pk,
+                "event_date": "2019-10-08",
+                "is_if_needed": "on",
+                "tasks": self.task.pk,
+                "start_time": "10:00",
+                "end_time": "18:00",
+                "week_date": "2019-10-07",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            "/planning?week_date=2019-10-07",
+            fetch_redirect_response=False,
+        )
+        self.available_event.refresh_from_db()
+        self.assertEqual(self.available_event.user, self.worker)
+        self.assertEqual(self.available_event.tasks, self.task)
+        self.assertFalse(self.available_event.is_available)
+        self.assertEqual(
+            self.available_event.date.date(),
+            datetime(2019, 10, 5, tzinfo=timezone.utc).date(),
+        )
+        self.assertEqual(self.available_event.start_time, time(10, 0))
+        self.assertEqual(self.available_event.end_time, time(18, 0))
+
+    def test_modal_edit_can_restore_availability(self):
+        self.available_event.is_if_needed = True
+        self.available_event.save()
+        self.client.force_login(self.planner)
+        self.post_update()
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "edit",
+                "user": self.worker.pk,
+                "event_date": "2019-10-05",
+                "tasks": "",
+                "start_time": "",
+                "end_time": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertTrue(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
+        self.assertIsNone(self.available_event.start_time)
+        self.assertIsNone(self.available_event.end_time)
+
+    def test_assigned_hours_are_displayed_in_planning(self):
+        self.client.force_login(self.planner)
+        self.available_event.date = datetime(
+            2019, 10, 8, tzinfo=timezone.utc
+        )
+        self.available_event.save()
+        self.post_update(week_date="2019-10-07")
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {"week_date": "2019-10-07"},
+        )
+
+        self.assertContains(response, "T1")
+        self.assertContains(response, "09:00 - 17:00")
 
     def test_planner_can_remove_employee_day_and_keep_planning_context(self):
         self.client.force_login(self.planner)
@@ -320,6 +418,8 @@ class UpdateEventTest(TestCase):
         self.assertTrue(self.available_event.is_available)
         self.assertFalse(self.available_event.is_if_needed)
         self.assertIsNone(self.available_event.tasks)
+        self.assertIsNone(self.available_event.start_time)
+        self.assertIsNone(self.available_event.end_time)
 
     def test_removing_assignment_restores_if_needed_availability(self):
         self.available_event.is_if_needed = True
@@ -497,15 +597,23 @@ class PlanningRenderingTest(TestCase):
             f"{k}={v}" for k, v in params.items()
         )
 
-    def test_no_header_task_shows_dropdown(self):
+    def test_normal_mode_opens_event_editor_and_hides_fast_remove(self):
         response = self.client.get(
             reverse("cal:planning"), {"week_date": "2019-10-07"}
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "<select")
-        self.assertContains(response, "Remove day")
-        self.assertContains(response, '<option value="1">T1</option>')
-        self.assertContains(response, '<option value="2">T2</option>')
+        self.assertContains(response, 'id="planningEventModal"')
+        self.assertContains(response, 'id="planning-event-user" readonly')
+        self.assertContains(response, 'id="planning-event-date" readonly')
+        self.assertContains(response, 'name="start_time"')
+        self.assertContains(response, 'name="end_time"')
+        self.assertContains(response, 'name="tasks"')
+        self.assertNotContains(response, 'name="user"')
+        self.assertNotContains(response, 'name="event_date"')
+        self.assertNotContains(response, 'name="is_if_needed"')
+        self.assertContains(response, "Supprimer")
+        self.assertContains(response, "Sauvegarder")
+        self.assertNotContains(response, "Remove day")
         self.assertNotContains(response, "quick-assign")
 
     def test_planning_groups_tasks_and_shows_daily_role_headcounts(self):
@@ -541,19 +649,29 @@ class PlanningRenderingTest(TestCase):
         self.assertContains(response, "Drivers: 2")
         self.assertContains(response, "First aid: 0")
         self.assertContains(response, "First aid: 1")
-        self.assertContains(response, "dropdown-header")
+        self.assertContains(response, '<optgroup label="Drivers">')
 
     def test_header_task_shows_quick_assign_box(self):
         response = self.client.get(
-            self.planning_url(week_date="2019-10-07", task=self.t1.id)
+            self.planning_url(
+                week_date="2019-10-07",
+                task=self.t1.id,
+                quick_assign="1",
+                start_time="09:00",
+                end_time="17:00",
+            )
         )
         self.assertEqual(response.status_code, 200)
-        # dropdown replaced by a one-click quick-assign box
+        # Quick-assign controls are in the planning header, not each day cell.
         self.assertNotContains(response, '<select name="task_id"')
         self.assertContains(response, "quick-assign")
-        # submits the selected task directly
+        self.assertContains(response, "Remove day")
         self.assertContains(response, f'name="task_id" value="{self.t1.id}"')
         self.assertContains(response, ">T1</button>")
+        self.assertEqual(response.content.decode().count('type="time"'), 2)
+        self.assertContains(response, "Fast assignment")
+        self.assertContains(response, 'type="checkbox" name="quick_assign"')
+        self.assertNotContains(response, ">Apply</button>")
 
     def test_employee_filter_limits_planning_rows(self):
         other = CustomUser.objects.create_user(username="other", password="secret")
@@ -613,23 +731,28 @@ class PlanningRenderingTest(TestCase):
         self.assertContains(response, "2019-10-08")
         self.assertNotContains(response, "2019-10-07<br>")
 
-    def test_if_needed_shows_info_and_assignment_form(self):
+    def test_if_needed_event_is_editable_in_normal_mode(self):
         self.available.is_if_needed = True
         self.available.save()
-        # no header task: dropdown plus the if-needed marker
         response = self.client.get(
             self.planning_url(week_date="2019-10-07")
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "If needed")
-        self.assertContains(response, "<select")
+        self.assertContains(response, "Available (if needed)")
+        self.assertNotContains(response, 'name="is_if_needed"')
 
     def test_if_needed_shows_quick_assign_with_info(self):
         self.available.is_if_needed = True
         self.available.save()
         # header task selected: quick-assign button plus marker
         response = self.client.get(
-            self.planning_url(week_date="2019-10-07", task=self.t1.id)
+            self.planning_url(
+                week_date="2019-10-07",
+                task=self.t1.id,
+                quick_assign="1",
+                start_time="09:00",
+                end_time="17:00",
+            )
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "If needed")
@@ -644,7 +767,13 @@ class PlanningRenderingTest(TestCase):
             date=datetime(2019, 10, 7, tzinfo=timezone.utc),
         )
         response = self.client.get(
-            self.planning_url(week_date="2019-10-07", task=self.t1.id)
+            self.planning_url(
+                week_date="2019-10-07",
+                task=self.t1.id,
+                quick_assign="1",
+                start_time="09:00",
+                end_time="17:00",
+            )
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "---")
@@ -737,7 +866,7 @@ class PlanningUserStatsTest(TestCase):
             reverse("cal:planning"), {"week_date": "2019-10-09"}
         )
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "idle")
+        self.assertNotContains(response, '<td style="height:30px;">idle')
 
     def test_zero_ratio_still_rendered(self):
         # A user whose month events are all availabilities shows (0/n)

@@ -4,11 +4,21 @@ from datetime import datetime, timedelta
 from django.db.models import Count, F, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
-from django.utils.html import escape
+from django.utils.html import escape, format_html
 from tasks.models import Tasks, Authorizations
 from accounts.models import CustomUser
 from .models import Event, Booking, ReplacementRequest
 from django.template.loader import render_to_string
+
+
+def event_time_label(event):
+    if event.start_time is None or event.end_time is None:
+        return ""
+    return (
+        f' <small>{event.start_time.strftime("%H:%M")} - '
+        f'{event.end_time.strftime("%H:%M")}</small>'
+    )
+
 
 class Calendar(HTMLCalendar):
     def __init__(self, current_user=None, year=None, month=None):
@@ -78,7 +88,7 @@ class GlobalCalendar(Calendar):
                     label = "Available" + (" (if needed)" if event.is_if_needed else "")
                     d += f'<li> {label} </li>'
                 else:
-                    d += f'<li> {event.tasks} </li>'
+                    d += f'<li> {event.tasks}{event_time_label(event)} </li>'
         return f'<td style="height:30px;"><ul> {d} </ul></td>'
 
     def weekheader(self, theweek, role_counts=None):
@@ -156,15 +166,19 @@ class ReplacementCalendar(Calendar):
                     # waiting for HR validation: not takeable anymore
                     d += (
                         f'<li> {event.tasks} '
+                        f'{event_time_label(event)}'
                         f'(requested by {pending.replacement_user})</li>'
                     )
                 elif Authorizations.objects.filter(user_id=self.current_user, task_id=event.tasks_id).exists():
                     link = f"replacements/replace?event_id={event.id}"
                     if self.week_date:
                         link += f"&week_date={self.week_date}"
-                    d += f'<li>  <a href="{link}">{event.tasks}</a></li>'
+                    d += (
+                        f'<li>  <a href="{link}">{event.tasks}'
+                        f'{event_time_label(event)}</a></li>'
+                    )
                 else:
-                    d += f'<li> {event.tasks} </li>'
+                    d += f'<li> {event.tasks}{event_time_label(event)} </li>'
         return f'<td class="day"><ul> {d} </ul></td>'
 
     def weekheader(self, theweek):
@@ -205,7 +219,6 @@ class PlanningCalendar(GlobalCalendar):
         return {
             name: request.GET.get(name, "")
             for name in (
-                "task",
                 "filter_user",
                 "filter_task",
                 "filter_role_group",
@@ -293,9 +306,13 @@ class PlanningCalendar(GlobalCalendar):
         context = {
             'event_id': event_id,
             'week_date': week_date,
+            'selected_task': selected_task_id,
             'planning_filters': self.planning_filters(request),
+            'planning_quick_assign': request.GET.get("quick_assign", ""),
+            'start_time': request.GET.get("start_time", ""),
+            'end_time': request.GET.get("end_time", ""),
         }
-        if selected_task_id is not None:
+        if selected_task_id:
             # A task is chosen in the header: replace the dropdown with a
             # one-click quick-assign box for that task.
             for auth in auths:
@@ -315,12 +332,46 @@ class PlanningCalendar(GlobalCalendar):
         )
 
     @staticmethod
+    def event_detail_button(event):
+        if event.is_available:
+            label = "Available"
+            if event.is_if_needed:
+                label += " (if needed)"
+        else:
+            label = str(event.tasks)
+        if event.start_time and event.end_time:
+            label = format_html(
+                "{} <small>{} - {}</small>",
+                label,
+                event.start_time.strftime("%H:%M"),
+                event.end_time.strftime("%H:%M"),
+            )
+        return format_html(
+            '<button type="button" class="btn btn-link p-0 planning-event-detail" '
+            'data-bs-toggle="modal" data-bs-target="#planningEventModal" '
+            'data-event-id="{}" data-user-id="{}" data-event-date="{}" '
+            'data-user-name="{}" '
+            'data-start-time="{}" data-end-time="{}" data-task-id="{}">{}</button>',
+            event.pk,
+            event.user_id,
+            timezone.localtime(event.date).date().isoformat(),
+            str(event.user),
+            event.start_time.strftime("%H:%M") if event.start_time else "",
+            event.end_time.strftime("%H:%M") if event.end_time else "",
+            event.tasks_id or "",
+            label,
+        )
+
+    @staticmethod
     def remove_form(event_id, request):
         context = {
             "event_id": event_id,
             "week_date": request.GET.get("week_date"),
             "task": request.GET.get("task"),
             "planning_filters": PlanningCalendar.planning_filters(request),
+            "quick_assign": request.GET.get("quick_assign", ""),
+            "start_time": request.GET.get("start_time", ""),
+            "end_time": request.GET.get("end_time", ""),
         }
         return render_to_string(
             "cal/remove_planning_day.html",
@@ -332,10 +383,14 @@ class PlanningCalendar(GlobalCalendar):
         events_per_day = events.filter(date__day=day, user__id=user_id)
         d = ''
         pre = ''
+        quick_assign = request.GET.get("quick_assign") == "1"
         if len(events_per_day) != 0:
             for event in events_per_day:
-                pre += self.remove_form(event.id, request)
-                if event.is_available:
+                if quick_assign:
+                    pre += self.remove_form(event.id, request)
+                if not quick_assign:
+                    d += f'<li>{self.event_detail_button(event)}</li>'
+                elif event.is_available:
                     if event.is_if_needed:
                         d += '<li class="if-needed-info"> If needed </li>'
                     rendered = self.define_form(event.id, request)
@@ -346,7 +401,7 @@ class PlanningCalendar(GlobalCalendar):
                     else:
                         d += rendered
                 else:
-                    d += f'<li> {event.tasks} </li>'
+                    d += f'<li> {event.tasks}{event_time_label(event)} </li>'
         return f'<td style="height:30px;">{pre}<ul> {d} </ul></td>'
 
     @staticmethod

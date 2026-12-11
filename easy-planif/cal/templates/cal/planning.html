@@ -1,6 +1,18 @@
 {% extends 'cal/base.html' %}
 {% block content %}
 <form class="row g-2 align-items-end my-3" method="get" action="{% url 'cal:planning' %}">
+    {% if planning_selected_task %}
+        <input type="hidden" name="task" value="{{ planning_selected_task }}">
+    {% endif %}
+    {% if planning_quick_assign %}
+        <input type="hidden" name="quick_assign" value="1">
+    {% endif %}
+    {% if planning_start_time %}
+        <input type="hidden" name="start_time" value="{{ planning_start_time }}">
+    {% endif %}
+    {% if planning_end_time %}
+        <input type="hidden" name="end_time" value="{{ planning_end_time }}">
+    {% endif %}
     <div class="col-auto">
         <label class="form-label" for="week_date">Week of</label>
         <input class="form-control" type="date" id="week_date" name="week_date"
@@ -62,29 +74,151 @@
     </div>
 </form>
 <div class="clearfix">
-    <nav class="navbar">
-	<a class="btn btn-info left" href="{% url 'cal:planning' %}?{{ prev_week }}"> Previous Week </a>
-    <div class="dropdown">
-        <button class="btn btn-secondary dropdown-toggle center" type="button" id="dropdownTasks" data-bs-toggle="dropdown" aria-expanded="true">
-                Tasks
-        </button>
-        <ul class="dropdown-menu" aria-labelledby="dropdownTasks">
-            {% regroup tasks by role_group as task_groups %}
-            {% for group in task_groups %}
-            <li><h6 class="dropdown-header">{{ group.grouper|default:"Other" }}</h6></li>
-                {% for task in group.list %}
-                <li><a id="task-{{ task.id }}" class="dropdown-item" href="#">{{ task.task_name }}</a></li>
-                <script>
-                    const taskUrl{{ task.id }} = new URL(window.location);
-                    taskUrl{{ task.id }}.searchParams.set('task', '{{ task.id }}');
-                    document.getElementById('task-{{ task.id }}').href = taskUrl{{ task.id }}.toString();
-                </script>
-                {% endfor %}
+    <nav class="navbar d-flex flex-wrap justify-content-between gap-3">
+        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ prev_week }}">Previous Week</a>
+        <form class="d-flex flex-wrap align-items-end gap-3" method="get"
+              action="{% url 'cal:planning' %}">
+            <input type="hidden" name="week_date" value="{{ week_start|date:'Y-m-d' }}">
+            {% for filter_name, filter_value in planning_filters.items %}
+                {% if filter_value %}
+                    <input type="hidden" name="{{ filter_name }}" value="{{ filter_value }}">
+                {% endif %}
             {% endfor %}
-        </ul>
-    </div>
-	<a class="btn btn-info right" href="{% url 'cal:planning' %}?{{ next_week }}"> Next Week </a>
+            <label class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="quick_assign"
+                       value="1" {% if planning_quick_assign %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span class="form-check-label">Fast assignment</span>
+            </label>
+            {% if planning_quick_assign %}
+                <label class="mb-2">
+                    <span class="form-label">Tâche</span>
+                    <select class="form-select" name="task" onchange="this.form.submit()">
+                        <option value="">Choisir une tâche</option>
+                        {% regroup tasks by role_group as task_groups %}
+                        {% for group in task_groups %}
+                            <optgroup label="{{ group.grouper|default:'Other' }}">
+                                {% for task in group.list %}
+                                    <option value="{{ task.pk }}"
+                                        {% if planning_selected_task == task.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ task.task_name }}
+                                    </option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="mb-2">
+                    <span class="form-label">Start Hour</span>
+                    <input class="form-control" type="time" name="start_time"
+                           value="{{ planning_start_time }}" onchange="this.form.submit()">
+                </label>
+                <label class="mb-2">
+                    <span class="form-label">End Hour</span>
+                    <input class="form-control" type="time" name="end_time"
+                           value="{{ planning_end_time }}" onchange="this.form.submit()">
+                </label>
+            {% endif %}
+        </form>
+        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ next_week }}">Next Week</a>
     </nav>
 </div>
 {{ calendar }}
+{% if not planning_quick_assign %}
+<div class="modal fade" id="planningEventModal" tabindex="-1"
+     aria-labelledby="planningEventModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'cal:planning_event_update' %}">
+        {% csrf_token %}
+        <input type="hidden" name="event_id" id="planning-event-id">
+        <input type="hidden" name="week_date" value="{{ week_start|date:'Y-m-d' }}">
+        <input type="hidden" name="task" value="{{ planning_selected_task|default:'None' }}">
+        {% for filter_name, filter_value in planning_filters.items %}
+          {% if filter_value %}
+            <input type="hidden" name="{{ filter_name }}" value="{{ filter_value }}">
+          {% endif %}
+        {% endfor %}
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="planningEventModalLabel">Éditer</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"
+                  aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="planning-event-user">Utilisateur</label>
+            <input class="form-control" type="text" id="planning-event-user" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="planning-event-date">Date</label>
+            <input class="form-control" type="date" id="planning-event-date" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="planning-event-start">Heure de début</label>
+            <input class="form-control" type="time" id="planning-event-start"
+                   name="start_time">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="planning-event-end">Heure de fin</label>
+            <input class="form-control" type="time" id="planning-event-end"
+                   name="end_time">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="planning-event-task">Tâche</label>
+            <select class="form-select" id="planning-event-task" name="tasks">
+              <option value="">Disponibilité</option>
+              {% regroup tasks by role_group as task_groups %}
+              {% for group in task_groups %}
+                <optgroup label="{{ group.grouper|default:'Other' }}">
+                  {% for task in group.list %}
+                    <option value="{{ task.pk }}"
+                            data-authorized-users="{% for user_id in task.authorized_user_ids %}{% if not forloop.first %},{% endif %}{{ user_id }}{% endfor %}">
+                      {{ task.task_name }}
+                    </option>
+                  {% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button class="btn btn-outline-danger" type="submit" name="action" value="delete"
+                  formnovalidate
+                  onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
+          <div>
+            <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Annuler</button>
+            <button class="btn btn-primary" type="submit" name="action" value="edit">Sauvegarder</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("planningEventModal");
+    const taskSelect = document.getElementById("planning-event-task");
+    const filterTasksByUser = function (userId) {
+      Array.from(taskSelect.options).forEach(function (option) {
+        if (!option.value) return;
+        const authorizedUserIds = (option.dataset.authorizedUsers || "").split(",");
+        option.disabled = !authorizedUserIds.includes(userId);
+      });
+      if (taskSelect.selectedOptions.length && taskSelect.selectedOptions[0].disabled) {
+        taskSelect.value = "";
+      }
+    };
+    modal.addEventListener("show.bs.modal", function (event) {
+      const trigger = event.relatedTarget;
+      document.getElementById("planning-event-id").value = trigger.dataset.eventId;
+      document.getElementById("planning-event-user").value = trigger.dataset.userName;
+      document.getElementById("planning-event-date").value = trigger.dataset.eventDate;
+      document.getElementById("planning-event-start").value = trigger.dataset.startTime;
+      document.getElementById("planning-event-end").value = trigger.dataset.endTime;
+      taskSelect.value = trigger.dataset.taskId;
+      filterTasksByUser(trigger.dataset.userId);
+    });
+  });
+</script>
+{% endif %}
 {% endblock %}
