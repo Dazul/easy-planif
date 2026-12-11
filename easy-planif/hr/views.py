@@ -1,6 +1,7 @@
 import calendar
 from datetime import date, timedelta
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -310,6 +311,66 @@ class WorkCalendarView(
 
     def get(self, request):
         today = localdate()
+        selected_employee = self.get_selected_employee(request)
+        if request.GET.get("view") == "week":
+            week_date_value = request.GET.get("week_date")
+            try:
+                week_date = (
+                    date.fromisoformat(week_date_value)
+                    if week_date_value
+                    else today
+                )
+            except ValueError:
+                week_date = today
+            week_start = week_date - timedelta(days=week_date.weekday())
+            week_end = week_start + timedelta(days=6)
+            entries = self.get_filtered_entries_queryset(request).filter(
+                work_date__gte=week_start,
+                work_date__lte=week_end,
+            ).select_related("employee", "employee__user")
+            entries_by_date = {}
+            for entry in entries:
+                entries_by_date.setdefault(entry.work_date, []).append(entry)
+
+            return render(
+                request,
+                self.template_name,
+                {
+                    "show_work_calendar": True,
+                    "employee_calendar": self.employee_only,
+                    "calendar_is_week": True,
+                    "calendar_week_start": week_start,
+                    "calendar_week_end": week_end,
+                    "calendar_week_previous": week_start - timedelta(days=7),
+                    "calendar_week_next": week_start + timedelta(days=7),
+                    "calendar_weeks": [[
+                        {
+                            "date": week_start + timedelta(days=offset),
+                            "entries": entries_by_date.get(
+                                week_start + timedelta(days=offset),
+                                [],
+                            ),
+                            "is_current_month": True,
+                            "day_state": (
+                                "past"
+                                if week_start + timedelta(days=offset) < today
+                                else "today"
+                                if week_start + timedelta(days=offset) == today
+                                else "future"
+                            ),
+                        }
+                        for offset in range(7)
+                    ]],
+                    "calendar_month": date(week_start.year, week_start.month, 1),
+                    "work_employees": (
+                        Employee.objects.select_related("user").all()
+                        if not self.employee_only
+                        else ()
+                    ),
+                    "work_selected_employee": selected_employee,
+                },
+            )
+
         year = self.get_month_value(request, "year", today.year)
         month = self.get_month_value(request, "month", today.month)
         year, month = normalize_month(year, month, today.year, today.month)
@@ -335,7 +396,12 @@ class WorkCalendarView(
         )
         previous_year, previous_month = month_navigation(year, month, -1)
         next_year, next_month = month_navigation(year, month, 1)
-        selected_employee = self.get_selected_employee(request)
+        week_anchor = (
+            today
+            if today.year == year and today.month == month
+            else first_day
+        )
+        week_anchor -= timedelta(days=week_anchor.weekday())
 
         return render(
             request,
@@ -345,6 +411,7 @@ class WorkCalendarView(
                 "employee_calendar": self.employee_only,
                 "calendar_weeks": weeks,
                 "calendar_month": first_day,
+                "calendar_week_anchor": week_anchor,
                 "previous_year": previous_year,
                 "previous_month": previous_month,
                 "next_year": next_year,
@@ -394,6 +461,13 @@ class WorkDayView(
                 "show_work_day": True,
                 "employee_day": self.employee_only,
                 "work_date": parsed_work_date,
+                "work_calendar_view": request.POST.get("calendar_view"),
+                "work_calendar_week_date": request.POST.get(
+                    "calendar_week_date",
+                    "",
+                ),
+                "work_calendar_view": request.GET.get("view"),
+                "work_calendar_week_date": request.GET.get("week_date", ""),
                 "work_entries": entries,
                 "entry_rows": entry_rows,
                 "new_entry_form": (
@@ -498,6 +572,11 @@ class WorkDayView(
                         "show_work_day": True,
                         "employee_day": self.employee_only,
                         "work_date": date.fromisoformat(work_date),
+                        "work_calendar_view": request.POST.get("calendar_view"),
+                        "work_calendar_week_date": request.POST.get(
+                            "calendar_week_date",
+                            "",
+                        ),
                         "work_entries": entries,
                         "entry_rows": entry_rows,
                         "work_employees": Employee.objects.select_related("user").all(),
@@ -527,9 +606,15 @@ class WorkDayView(
 
     def redirect_to_day(self, request, work_date):
         url = reverse("hr:work_day", kwargs={"work_date": work_date})
+        query = {}
         selected_employee = self.get_selected_employee(request)
         if selected_employee is not None:
-            url += f"?employee_id={selected_employee.pk}"
+            query["employee_id"] = selected_employee.pk
+        if request.POST.get("calendar_view") == "week":
+            query["view"] = "week"
+            query["week_date"] = request.POST.get("calendar_week_date")
+        if query:
+            url += "?" + urlencode(query)
         return redirect(url)
 
 

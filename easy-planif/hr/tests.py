@@ -199,6 +199,99 @@ class WorkCalendarViewTest(TestCase):
         ]
         self.assertEqual([entry.employee_id for entry in visible_entries], [self.employee.pk])
 
+    def test_staff_can_view_work_entries_by_week(self):
+        other_user = CustomUser.objects.create_user(
+            username="weekly-other-employee",
+            password="test-password",
+        )
+        other_employee = Employee.objects.create(
+            user=other_user,
+            employee_number="CAL003",
+            hourly_rate="30.00",
+            hired_on=date(2026, 1, 5),
+        )
+        employee_entry = WorkEntry.objects.create(
+            employee=self.employee,
+            work_date=date(2026, 10, 8),
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+        )
+        WorkEntry.objects.create(
+            employee=other_employee,
+            work_date=date(2026, 10, 9),
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+        outside_week_entry = WorkEntry.objects.create(
+            employee=self.employee,
+            work_date=date(2026, 10, 12),
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.get(
+            "/hr/time-entries/",
+            {
+                "view": "week",
+                "week_date": "2026-10-08",
+                "employee_id": self.employee.pk,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["calendar_is_week"])
+        self.assertEqual(len(response.context["calendar_weeks"]), 1)
+        self.assertEqual(len(response.context["calendar_weeks"][0]), 7)
+        visible_entries = [
+            entry
+            for day in response.context["calendar_weeks"][0]
+            for entry in day["entries"]
+        ]
+        self.assertEqual(visible_entries, [employee_entry])
+        self.assertNotIn(outside_week_entry, visible_entries)
+        self.assertContains(response, "Previous week")
+        self.assertContains(response, "Next week")
+        self.assertContains(response, "employee_id=%s" % self.employee.pk)
+        self.assertContains(response, "Month view")
+        self.assertIn(
+            f"/hr/time-entries/2026-10-08/?view=week&week_date=2026-10-05&employee_id={self.employee.pk}",
+            response.content.decode(),
+        )
+
+        day_response = self.client.get(
+            f"/hr/time-entries/2026-10-08/?view=week&week_date=2026-10-05&employee_id={self.employee.pk}"
+        )
+        self.assertContains(
+            day_response,
+            "?view=week&week_date=2026-10-05&employee_id=%s" % self.employee.pk,
+        )
+        post_response = self.client.post(
+            "/hr/time-entries/2026-10-08/",
+            {
+                "entry_id": employee_entry.pk,
+                "action": "approve",
+                "filter_employee_id": self.employee.pk,
+                "calendar_view": "week",
+                "calendar_week_date": "2026-10-05",
+            },
+        )
+        self.assertRedirects(
+            post_response,
+            "/hr/time-entries/2026-10-08/?employee_id=%s&view=week&week_date=2026-10-05"
+            % self.employee.pk,
+        )
+
+    def test_monthly_calendar_links_to_weekly_view(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.get(
+            "/hr/time-entries/?year=2026&month=10"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Week view")
+
     def test_non_staff_cannot_view_work_calendar(self):
         self.client.force_login(self.employee_user)
 

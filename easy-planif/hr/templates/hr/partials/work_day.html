@@ -1,12 +1,16 @@
 <div class="d-flex justify-content-between align-items-center my-4">
   <h1>{% if employee_day %}My work entries{% else %}Work entries{% endif %} for {{ work_date }}</h1>
   <a class="btn btn-outline-primary"
-     href="{% if employee_day %}{% url 'hr:employee_work_calendar' %}{% else %}{% url 'hr:work_calendar' %}?year={{ work_date|date:'Y' }}&month={{ work_date|date:'n' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}{% endif %}">
+     href="{% if employee_day %}{% url 'hr:employee_work_calendar' %}{% else %}{% url 'hr:work_calendar' %}{% if work_calendar_view == 'week' %}?view=week&week_date={{ work_calendar_week_date }}{% else %}?year={{ work_date|date:'Y' }}&month={{ work_date|date:'n' }}{% endif %}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}{% endif %}">
     Back to calendar
   </a>
 </div>
 {% if not employee_day %}
   <form method="get" class="row g-2 align-items-end mb-4">
+    {% if work_calendar_view == "week" %}
+      <input type="hidden" name="view" value="week">
+      <input type="hidden" name="week_date" value="{{ work_calendar_week_date }}">
+    {% endif %}
     <div class="col-auto">
       <label class="form-label" for="work-employee">Employee</label>
       <select id="work-employee" name="employee_id" class="form-select"
@@ -24,6 +28,10 @@
     {% csrf_token %}
     {% if work_selected_employee %}
       <input type="hidden" name="filter_employee_id" value="{{ work_selected_employee.pk }}">
+    {% endif %}
+    {% if work_calendar_view == "week" %}
+      <input type="hidden" name="calendar_view" value="week">
+      <input type="hidden" name="calendar_week_date" value="{{ work_calendar_week_date }}">
     {% endif %}
     <h2 class="h5">Add work entry</h2>
     {{ new_entry_form.as_p }}
@@ -63,6 +71,10 @@
                   <input type="hidden" name="entry_id" value="{{ entry.pk }}">
                   {% if work_selected_employee %}
                     <input type="hidden" name="filter_employee_id" value="{{ work_selected_employee.pk }}">
+                  {% endif %}
+                  {% if work_calendar_view == "week" %}
+                    <input type="hidden" name="calendar_view" value="week">
+                    <input type="hidden" name="calendar_week_date" value="{{ work_calendar_week_date }}">
                   {% endif %}
                   {% if entry.status != "approved" %}
                     <button class="btn btn-sm btn-success" type="submit" name="action" value="approve">Approve</button>
