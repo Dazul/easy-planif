@@ -257,16 +257,17 @@ def update_event(request):
     event = get_object_or_404(Event, id=request.POST.get('event_id'))
     if request.POST.get("action") == "delete":
         if event.is_available:
-            event.delete()
-        else:
-            event.is_available = True
-            event.is_if_needed = event.assignment_was_if_needed
-            event.assignment_was_if_needed = False
-            event.is_replaceable = False
-            event.tasks = None
-            event.start_time = None
-            event.end_time = None
-            event.save()
+            return HttpResponseForbidden(
+                "Availability events cannot be removed from planning."
+            )
+        event.is_available = True
+        event.is_if_needed = event.assignment_was_if_needed
+        event.assignment_was_if_needed = False
+        event.is_replaceable = False
+        event.tasks = None
+        event.start_time = None
+        event.end_time = None
+        event.save()
         return_path = reverse("cal:planning")
         query = {}
         week_date = request.POST.get("week_date")

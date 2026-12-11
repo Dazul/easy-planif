@@ -183,6 +183,7 @@
         </div>
         <div class="modal-footer justify-content-between">
           <button class="btn btn-outline-danger" type="submit" name="action" value="delete"
+                  id="planning-event-delete" hidden
                   formnovalidate
                   onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
           <div>
@@ -198,6 +199,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     const modal = document.getElementById("planningEventModal");
     const taskSelect = document.getElementById("planning-event-task");
+    const deleteButton = document.getElementById("planning-event-delete");
     const filterTasksByUser = function (userId) {
       Array.from(taskSelect.options).forEach(function (option) {
         if (!option.value) return;
@@ -217,6 +219,7 @@
       document.getElementById("planning-event-end").value = trigger.dataset.endTime;
       taskSelect.value = trigger.dataset.taskId;
       filterTasksByUser(trigger.dataset.userId);
+      deleteButton.hidden = trigger.dataset.isAvailable === "true";
     });
   });
 </script>

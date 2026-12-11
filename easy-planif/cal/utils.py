@@ -351,7 +351,8 @@ class PlanningCalendar(GlobalCalendar):
             'data-bs-toggle="modal" data-bs-target="#planningEventModal" '
             'data-event-id="{}" data-user-id="{}" data-event-date="{}" '
             'data-user-name="{}" '
-            'data-start-time="{}" data-end-time="{}" data-task-id="{}">{}</button>',
+            'data-start-time="{}" data-end-time="{}" data-task-id="{}" '
+            'data-is-available="{}">{}</button>',
             event.pk,
             event.user_id,
             timezone.localtime(event.date).date().isoformat(),
@@ -359,6 +360,7 @@ class PlanningCalendar(GlobalCalendar):
             event.start_time.strftime("%H:%M") if event.start_time else "",
             event.end_time.strftime("%H:%M") if event.end_time else "",
             event.tasks_id or "",
+            "true" if event.is_available else "false",
             label,
         )
 
@@ -386,7 +388,7 @@ class PlanningCalendar(GlobalCalendar):
         quick_assign = request.GET.get("quick_assign") == "1"
         if len(events_per_day) != 0:
             for event in events_per_day:
-                if quick_assign:
+                if quick_assign and not event.is_available:
                     pre += self.remove_form(event.id, request)
                 if not quick_assign:
                     d += f'<li>{self.event_detail_button(event)}</li>'

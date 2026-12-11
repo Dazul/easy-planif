@@ -399,6 +399,11 @@ class UpdateEventTest(TestCase):
         self.assertContains(response, "09:00 - 17:00")
 
     def test_planner_can_remove_employee_day_and_keep_planning_context(self):
+        self.available_event.tasks = self.task
+        self.available_event.is_available = False
+        self.available_event.start_time = time(9, 0)
+        self.available_event.end_time = time(17, 0)
+        self.available_event.save()
         self.client.force_login(self.planner)
 
         response = self.client.post(
@@ -416,7 +421,25 @@ class UpdateEventTest(TestCase):
             f"/planning?week_date=2019-10-07&task={self.task.pk}",
             fetch_redirect_response=False,
         )
-        self.assertFalse(Event.objects.filter(pk=self.available_event.pk).exists())
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertIsNone(self.available_event.tasks)
+
+    def test_planner_cannot_remove_available_day(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+            },
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Event.objects.filter(pk=self.available_event.pk).exists())
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
 
     def test_removing_assignment_restores_standard_availability(self):
         self.client.force_login(self.planner)
@@ -684,13 +707,32 @@ class PlanningRenderingTest(TestCase):
         # Quick-assign controls are in the planning header, not each day cell.
         self.assertNotContains(response, '<select name="task_id"')
         self.assertContains(response, "quick-assign")
-        self.assertContains(response, "Remove day")
         self.assertContains(response, f'name="task_id" value="{self.t1.id}"')
         self.assertContains(response, ">T1</button>")
         self.assertEqual(response.content.decode().count('type="time"'), 2)
         self.assertContains(response, "Fast assignment")
         self.assertContains(response, 'type="checkbox" name="quick_assign"')
         self.assertNotContains(response, ">Apply</button>")
+        self.assertNotContains(response, "Remove day")
+
+    def test_fast_remove_is_shown_for_assigned_events_only(self):
+        self.available.is_available = False
+        self.available.tasks = self.t1
+        self.available.start_time = time(9, 0)
+        self.available.end_time = time(17, 0)
+        self.available.save()
+
+        response = self.client.get(
+            self.planning_url(
+                week_date="2019-10-07",
+                task=self.t1.id,
+                quick_assign="1",
+                start_time="09:00",
+                end_time="17:00",
+            )
+        )
+
+        self.assertContains(response, "Remove day")
 
     def test_employee_filter_limits_planning_rows(self):
         other = CustomUser.objects.create_user(username="other", password="secret")
