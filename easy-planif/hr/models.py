@@ -18,6 +18,7 @@ class Employee(models.Model):
     Attributes:
         user: Utilisateur Django associé à l'employé.
         employee_number: Identifiant unique de l'employé.
+        physical_card_id: Identifiant unique de la carte physique de l'employé.
         hourly_rate: Taux horaire de l'employé.
         hired_on: Date d'entrée de l'employé.
         left_on: Date de départ de l'employé.
@@ -32,6 +33,13 @@ class Employee(models.Model):
     employee_number = models.CharField(
         max_length=30,
         unique=True,
+    )
+    physical_card_id = models.CharField(
+        max_length=64,
+        unique=True,
+        blank=True,
+        null=True,
+        help_text="Card identifier (for example, FEC...).",
     )
     hourly_rate = models.DecimalField(
         max_digits=10,
@@ -65,6 +73,9 @@ class Employee(models.Model):
             ValidationError: Si `left_on` est antérieure à `hired_on`.
         """
         super().clean()
+
+        if self.physical_card_id == "":
+            self.physical_card_id = None
 
         if self.left_on and self.left_on < self.hired_on:
             raise ValidationError(

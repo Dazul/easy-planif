@@ -4,6 +4,7 @@
     <tr>
       <th>Employee</th>
       <th>Employee number</th>
+      <th>Physical card ID</th>
       <th>Hourly rate</th>
       <th>Hired on</th>
       <th>Left on</th>
@@ -17,6 +18,7 @@
       <tr>
         <td>{{ employee.user }}</td>
         <td>{{ employee.employee_number }}</td>
+        <td>{{ employee.physical_card_id|default:"-" }}</td>
         <td>{{ employee.hourly_rate }}</td>
         <td>{{ employee.hired_on }}</td>
         <td>{{ employee.left_on|default:"-" }}</td>
@@ -35,7 +37,7 @@
         </td>
       </tr>
     {% empty %}
-      <tr><td colspan="8">No employees found.</td></tr>
+      <tr><td colspan="9">No employees found.</td></tr>
     {% endfor %}
   </tbody>
 </table>

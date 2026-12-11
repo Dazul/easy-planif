@@ -19,6 +19,7 @@ class EmployeeUpdateForm(forms.ModelForm):
         model = Employee
         fields = [
             "employee_number",
+            "physical_card_id",
             "hourly_rate",
             "hired_on",
             "left_on",
