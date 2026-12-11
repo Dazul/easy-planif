@@ -282,6 +282,7 @@ class UpdateEventTest(TestCase):
         self.assertFalse(self.available_event.is_available)
         self.assertFalse(self.available_event.is_if_needed)
         self.assertEqual(self.available_event.tasks, self.task)
+        self.assertTrue(self.available_event.assignment_was_if_needed)
 
     def test_planner_can_remove_employee_day_and_keep_planning_context(self):
         self.client.force_login(self.planner)
@@ -302,6 +303,42 @@ class UpdateEventTest(TestCase):
             fetch_redirect_response=False,
         )
         self.assertFalse(Event.objects.filter(pk=self.available_event.pk).exists())
+
+    def test_removing_assignment_restores_standard_availability(self):
+        self.client.force_login(self.planner)
+        self.post_update()
+
+        self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+            },
+        )
+
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertFalse(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
+
+    def test_removing_assignment_restores_if_needed_availability(self):
+        self.available_event.is_if_needed = True
+        self.available_event.save()
+        self.client.force_login(self.planner)
+        self.post_update()
+
+        self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "delete",
+            },
+        )
+
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
+        self.assertTrue(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
 
     def test_missing_permission_is_forbidden(self):
         self.client.force_login(self.worker)
@@ -471,17 +508,110 @@ class PlanningRenderingTest(TestCase):
         self.assertContains(response, '<option value="2">T2</option>')
         self.assertNotContains(response, "quick-assign")
 
+    def test_planning_groups_tasks_and_shows_daily_role_headcounts(self):
+        self.t1.role_group = "Drivers"
+        self.t1.save()
+        self.t2.role_group = "First aid"
+        self.t2.counts_independently = True
+        self.t2.save()
+        Event.objects.create(
+            user=self.worker,
+            tasks=self.t1,
+            date=datetime(2019, 10, 8, tzinfo=timezone.utc),
+            is_available=False,
+        )
+        other_worker = CustomUser.objects.create_user(
+            username="other-worker", password="secret"
+        )
+        Authorizations.objects.create(user=other_worker, task=self.t1)
+        Event.objects.create(
+            user=other_worker,
+            tasks=self.t1,
+            date=datetime(2019, 10, 8, tzinfo=timezone.utc),
+            is_available=False,
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"), {"week_date": "2019-10-07"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<optgroup label="Drivers">')
+        self.assertContains(response, '<optgroup label="First aid">')
+        self.assertContains(response, "Drivers: 2")
+        self.assertContains(response, "First aid: 0")
+        self.assertContains(response, "First aid: 1")
+        self.assertContains(response, "dropdown-header")
+
     def test_header_task_shows_quick_assign_box(self):
         response = self.client.get(
             self.planning_url(week_date="2019-10-07", task=self.t1.id)
         )
         self.assertEqual(response.status_code, 200)
         # dropdown replaced by a one-click quick-assign box
-        self.assertNotContains(response, "<select")
+        self.assertNotContains(response, '<select name="task_id"')
         self.assertContains(response, "quick-assign")
         # submits the selected task directly
         self.assertContains(response, f'name="task_id" value="{self.t1.id}"')
         self.assertContains(response, ">T1</button>")
+
+    def test_employee_filter_limits_planning_rows(self):
+        other = CustomUser.objects.create_user(username="other", password="secret")
+        Event.objects.create(
+            user=other,
+            date=datetime(2019, 10, 7, tzinfo=timezone.utc),
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_user": str(other.pk),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<td style="height:30px;">other')
+        self.assertNotContains(response, '<td style="height:30px;">worker')
+
+    def test_task_filter_includes_available_authorized_employees(self):
+        unauthorized = CustomUser.objects.create_user(
+            username="unauthorized", password="secret"
+        )
+        Event.objects.create(
+            user=unauthorized,
+            date=datetime(2019, 10, 7, tzinfo=timezone.utc),
+        )
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_task": str(self.t1.pk),
+            },
+        )
+
+        self.assertContains(response, '<td style="height:30px;">worker')
+        self.assertNotContains(
+            response, '<td style="height:30px;">unauthorized'
+        )
+
+    def test_role_group_filter_and_day_filter(self):
+        self.t1.role_group = "Drivers"
+        self.t1.save()
+
+        response = self.client.get(
+            reverse("cal:planning"),
+            {
+                "week_date": "2019-10-07",
+                "filter_role_group": "Drivers",
+                "filter_day": "1",
+            },
+        )
+
+        self.assertContains(response, '<td style="height:30px;">worker')
+        self.assertContains(response, "2019-10-08")
+        self.assertNotContains(response, "2019-10-07<br>")
 
     def test_if_needed_shows_info_and_assignment_form(self):
         self.available.is_if_needed = True

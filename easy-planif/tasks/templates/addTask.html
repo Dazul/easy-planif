@@ -16,10 +16,13 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <div class="clearfix">
-  <form action="/addTask" method="post">
+  <h1 class="my-4">{{ page_title|default:"Add task" }}</h1>
+  <form action="{{ form_action|default:'/addTask' }}" method="post">
     {% csrf_token %}
     {% bootstrap_form form %}
-    {% bootstrap_button button_type="submit" content="OK" %}
+    {% with button_text=submit_label|default:"OK" %}
+      {% bootstrap_button button_type="submit" content=button_text %}
+    {% endwith %}
   </form>
   </div>
   {% endif %}
