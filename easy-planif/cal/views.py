@@ -372,7 +372,15 @@ def toggle_replacement(request):
     if event.user == request.user and not event.is_available:
         event.is_replaceable = not event.is_replaceable
         event.save()
-        return HttpResponseRedirect("/calendar")
+        month = request.GET.get("month")
+        if month:
+            try:
+                month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
+            except ValueError:
+                month = event.date.strftime("%Y-%m")
+        else:
+            month = event.date.strftime("%Y-%m")
+        return HttpResponseRedirect(f"{reverse('cal:calendar')}?month={month}")
     return HttpResponseForbidden()
 
 def toggle_if_needed(request):

@@ -208,8 +208,12 @@ class ToggleReplacementTest(TestCase):
 
     def test_owner_can_toggle_replacement_on(self):
         self.client.force_login(self.owner)
-        response = self.client.get(self.url(self.event))
-        self.assertRedirects(response, "/calendar", fetch_redirect_response=False)
+        response = self.client.get(self.url(self.event) + "&month=2019-10")
+        self.assertRedirects(
+            response,
+            f"{reverse('cal:calendar')}?month=2019-10",
+            fetch_redirect_response=False,
+        )
         self.event.refresh_from_db()
         self.assertTrue(self.event.is_replaceable)
 
@@ -1018,6 +1022,11 @@ class CalendarViewTest(TestCase):
 
         self.assertContains(response, "T1")
         self.assertContains(response, "09:00 - 17:00")
+        self.assertContains(
+            response,
+            f"toggle_replacement?event_id={Event.objects.get(user=self.user).pk}"
+            "&month=2019-10",
+        )
 
     def test_empty_day_cell_is_clickable(self):
         self.client.force_login(self.user)
