@@ -72,7 +72,7 @@
               <strong>{{ day.date|date:"j" }}</strong>
             </a>
             {% for entry in day.entries %}
-              <div class="small mt-2 {% if entry.status == 'approved' %}text-success{% elif entry.status == 'rejected' %}text-danger{% else %}text-primary{% endif %}">
+              <div class="small mt-2 {% if entry.status == 'approved' %}text-success{% else %}text-primary{% endif %}">
                 <strong>{{ entry.employee.user }}</strong><br>
                 {{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}
               </div>

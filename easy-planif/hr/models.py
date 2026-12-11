@@ -133,7 +133,6 @@ class WorkEntry(models.Model):
 
         DRAFT = "draft", "Draft"
         APPROVED = "approved", "Approved"
-        REJECTED = "rejected", "Rejected"
 
     employee = models.ForeignKey(
         Employee,
