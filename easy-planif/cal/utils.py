@@ -44,7 +44,10 @@ class Calendar(HTMLCalendar):
                     )
                 else:
                     rep = "(R)" if event.is_replaceable else ""
-                    d += f'<li> <a href="toggle_replacement?event_id={event.id}">{event.tasks} {rep}</a> </li>'
+                    d += (
+                        f'<li> <a href="toggle_replacement?event_id={event.id}">'
+                        f'{event.tasks}{event_time_label(event)} {rep}</a> </li>'
+                    )
         if day == 0:
             return '<td></td>'
         if not event_found:

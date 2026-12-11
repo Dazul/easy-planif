@@ -999,6 +999,26 @@ class CalendarViewTest(TestCase):
         )
         self.assertContains(response, "Available (if needed)")
 
+    def test_own_assigned_event_shows_start_and_end_times(self):
+        task = Tasks.objects.create(task_name="T1")
+        Authorizations.objects.create(user=self.user, task=task)
+        Event.objects.create(
+            user=self.user,
+            tasks=task,
+            date=datetime(2019, 10, 5, tzinfo=timezone.utc),
+            is_available=False,
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse("cal:calendar"), {"month": "2019-10"}
+        )
+
+        self.assertContains(response, "T1")
+        self.assertContains(response, "09:00 - 17:00")
+
     def test_empty_day_cell_is_clickable(self):
         self.client.force_login(self.user)
         response = self.client.get(
