@@ -34,32 +34,21 @@ class PlanningEventEditForm(forms.ModelForm):
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
     self.fields["tasks"].label = "Tâche"
-    self.fields["tasks"].empty_label = "Disponibilité"
+    self.fields["tasks"].empty_label = "Choisir une tâche"
+    self.fields["tasks"].required = True
     self.fields["start_time"].label = "Heure de début"
     self.fields["end_time"].label = "Heure de fin"
+    self.fields["start_time"].required = True
+    self.fields["end_time"].required = True
 
   def clean(self):
     cleaned_data = super().clean()
     task = cleaned_data.get("tasks")
-    start_time = cleaned_data.get("start_time")
-    end_time = cleaned_data.get("end_time")
-
+    if task and self.instance.is_available:
+      self.instance.assignment_was_if_needed = self.instance.is_if_needed
     if task:
-      if not start_time:
-        self.add_error("start_time", "Une heure de début est requise.")
-      if not end_time:
-        self.add_error("end_time", "Une heure de fin est requise.")
-      if self.instance.is_available:
-        self.instance.assignment_was_if_needed = self.instance.is_if_needed
       self.instance.is_available = False
       self.instance.is_if_needed = False
-    else:
-      if not self.instance.is_available:
-        self.instance.is_if_needed = self.instance.assignment_was_if_needed
-      self.instance.assignment_was_if_needed = False
-      self.instance.is_available = True
-      cleaned_data["start_time"] = None
-      cleaned_data["end_time"] = None
 
     return cleaned_data
 

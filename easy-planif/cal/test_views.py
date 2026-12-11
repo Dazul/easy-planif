@@ -349,12 +349,7 @@ class UpdateEventTest(TestCase):
             reverse("cal:planning_event_update"),
             {
                 "event_id": self.available_event.pk,
-                "action": "edit",
-                "user": self.worker.pk,
-                "event_date": "2019-10-05",
-                "tasks": "",
-                "start_time": "",
-                "end_time": "",
+                "action": "delete",
             },
         )
 
@@ -362,6 +357,27 @@ class UpdateEventTest(TestCase):
         self.available_event.refresh_from_db()
         self.assertTrue(self.available_event.is_available)
         self.assertTrue(self.available_event.is_if_needed)
+        self.assertIsNone(self.available_event.tasks)
+        self.assertIsNone(self.available_event.start_time)
+        self.assertIsNone(self.available_event.end_time)
+
+    def test_modal_save_requires_task_and_both_times(self):
+        self.client.force_login(self.planner)
+
+        response = self.client.post(
+            reverse("cal:planning_event_update"),
+            {
+                "event_id": self.available_event.pk,
+                "action": "edit",
+                "tasks": "",
+                "start_time": "",
+                "end_time": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.available_event.refresh_from_db()
+        self.assertTrue(self.available_event.is_available)
         self.assertIsNone(self.available_event.tasks)
         self.assertIsNone(self.available_event.start_time)
         self.assertIsNone(self.available_event.end_time)
@@ -608,6 +624,9 @@ class PlanningRenderingTest(TestCase):
         self.assertContains(response, 'name="start_time"')
         self.assertContains(response, 'name="end_time"')
         self.assertContains(response, 'name="tasks"')
+        self.assertContains(response, 'name="tasks" required')
+        self.assertContains(response, 'name="start_time" required')
+        self.assertContains(response, 'name="end_time" required')
         self.assertNotContains(response, 'name="user"')
         self.assertNotContains(response, 'name="event_date"')
         self.assertNotContains(response, 'name="is_if_needed"')

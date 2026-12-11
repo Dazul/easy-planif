@@ -156,17 +156,17 @@
           <div class="mb-3">
             <label class="form-label" for="planning-event-start">Heure de début</label>
             <input class="form-control" type="time" id="planning-event-start"
-                   name="start_time">
+                   name="start_time" required>
           </div>
           <div class="mb-3">
             <label class="form-label" for="planning-event-end">Heure de fin</label>
             <input class="form-control" type="time" id="planning-event-end"
-                   name="end_time">
+                   name="end_time" required>
           </div>
           <div class="mb-3">
             <label class="form-label" for="planning-event-task">Tâche</label>
-            <select class="form-select" id="planning-event-task" name="tasks">
-              <option value="">Disponibilité</option>
+            <select class="form-select" id="planning-event-task" name="tasks" required>
+              <option value="">Choisir une tâche</option>
               {% regroup tasks by role_group as task_groups %}
               {% for group in task_groups %}
                 <optgroup label="{{ group.grouper|default:'Other' }}">
