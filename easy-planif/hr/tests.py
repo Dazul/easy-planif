@@ -113,6 +113,102 @@ class EmployeeListViewTest(TestCase):
         self.assertEqual(response.status_code, 403)
 
 
+class EmployeeUpdateViewTest(TestCase):
+    def setUp(self):
+        self.staff = CustomUser.objects.create_user(
+            username="employee-editor",
+            password="password",
+            is_staff=True,
+        )
+        self.employee_user = CustomUser.objects.create_user(
+            username="employee-before",
+            email="before@example.com",
+            first_name="Before",
+            last_name="Name",
+            password="password",
+        )
+        self.employee = Employee.objects.create(
+            user=self.employee_user,
+            employee_number="EDIT001",
+            hourly_rate="25.50",
+            hired_on=date(2026, 1, 5),
+        )
+
+    def test_staff_can_update_employee_and_account_information(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            f"/hr/employees/{self.employee.pk}/edit/",
+            {
+                "username": "employee-after",
+                "first_name": "After",
+                "last_name": "Updated",
+                "email": "after@example.com",
+                "employee_number": "EDIT002",
+                "hourly_rate": "30.75",
+                "hired_on": "2026-01-05",
+                "left_on": "2026-11-30",
+                "is_active": "on",
+            },
+        )
+
+        self.assertRedirects(response, "/hr/employees/")
+        self.employee.refresh_from_db()
+        self.employee.user.refresh_from_db()
+        self.assertEqual(self.employee.employee_number, "EDIT002")
+        self.assertEqual(self.employee.hourly_rate, Decimal("30.75"))
+        self.assertEqual(self.employee.left_on, date(2026, 11, 30))
+        self.assertTrue(self.employee.is_active)
+        self.assertEqual(self.employee.user.username, "employee-after")
+        self.assertEqual(self.employee.user.first_name, "After")
+        self.assertEqual(self.employee.user.last_name, "Updated")
+        self.assertEqual(self.employee.user.email, "after@example.com")
+
+    def test_duplicate_employee_number_is_rejected(self):
+        other_user = CustomUser.objects.create_user(
+            username="other-employee",
+            password="password",
+        )
+        Employee.objects.create(
+            user=other_user,
+            employee_number="EDIT002",
+            hourly_rate="20.00",
+            hired_on=date(2026, 1, 5),
+        )
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            f"/hr/employees/{self.employee.pk}/edit/",
+            {
+                "username": "employee-after",
+                "first_name": "After",
+                "last_name": "",
+                "email": "",
+                "employee_number": "EDIT002",
+                "hourly_rate": "30.75",
+                "hired_on": "2026-01-05",
+                "left_on": "",
+                "is_active": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Employee with this Employee number already exists", status_code=400)
+        self.employee.refresh_from_db()
+        self.assertEqual(self.employee.employee_number, "EDIT001")
+        self.employee.user.refresh_from_db()
+        self.assertEqual(self.employee.user.username, "employee-before")
+
+    def test_non_staff_cannot_edit_employee(self):
+        self.client.force_login(self.employee_user)
+
+        response = self.client.get(
+            f"/hr/employees/{self.employee.pk}/edit/"
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+
 class HRAdminRegistrationTest(TestCase):
     def test_hr_models_are_registered_with_expected_admin_classes(self):
         self.assertIsInstance(admin.site._registry[Employee], EmployeeAdmin)

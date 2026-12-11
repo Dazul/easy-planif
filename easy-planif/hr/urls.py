@@ -16,6 +16,11 @@ urlpatterns = [
         name='employee_access',
     ),
     path(
+        'hr/employees/<int:employee_id>/edit/',
+        views.EmployeeUpdateView.as_view(),
+        name='employee_edit',
+    ),
+    path(
         'hr/time-entries/',
         views.WorkCalendarView.as_view(),
         name='work_calendar',
