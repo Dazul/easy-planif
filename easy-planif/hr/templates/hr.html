@@ -18,6 +18,12 @@
 <body>
   <div class="container">
     {% include "menu.html" %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}"
+             role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
     {% if user.is_authenticated %}
       {% if show_employee_list %}
         {% include "hr/partials/employee_list.html" %}

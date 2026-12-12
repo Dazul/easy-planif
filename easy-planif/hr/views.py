@@ -723,11 +723,12 @@ class ReplacementRequestListView(StaffRequiredMixin, View):
         try:
             if action == "validate":
                 request_obj.validate_replacement(request.user)
+                messages.success(request, "Replacement validated.")
             elif action == "refuse":
                 request_obj.refuse_replacement(request.user)
+                messages.success(request, "Replacement request refused.")
             else:
                 raise PermissionDenied("Unknown action.")
-        except ValidationError:
-            # e.g. authorization disappeared between request and review
-            messages.error(request, "The replacement could not be applied.")
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
         return redirect("hr:replacement_requests")

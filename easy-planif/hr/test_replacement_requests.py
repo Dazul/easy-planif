@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from django.test import TestCase
 from django.urls import reverse
@@ -68,6 +68,56 @@ class ReplacementRequestHRTest(TestCase):
         self.assertEqual(self.event.user, self.replacer)
         self.assertFalse(self.event.is_replaceable)
 
+    def test_validate_consumes_existing_availability_on_same_day(self):
+        availability = Event.objects.create(
+            user=self.replacer,
+            date=self.event.date + timedelta(hours=6),
+            is_available=True,
+        )
+
+        self.post("validate")
+
+        self.request.refresh_from_db()
+        self.event.refresh_from_db()
+        self.assertEqual(self.request.status, ReplacementRequest.Status.VALIDATED)
+        self.assertEqual(self.event.user, self.replacer)
+        self.assertFalse(Event.objects.filter(pk=availability.pk).exists())
+        self.assertFalse(self.event.assignment_was_if_needed)
+
+    def test_validate_preserves_if_needed_state_for_later_unassignment(self):
+        availability = Event.objects.create(
+            user=self.replacer,
+            date=self.event.date,
+            is_available=True,
+            is_if_needed=True,
+        )
+
+        self.post("validate")
+
+        self.request.refresh_from_db()
+        self.event.refresh_from_db()
+        self.assertEqual(self.request.status, ReplacementRequest.Status.VALIDATED)
+        self.assertEqual(self.event.user, self.replacer)
+        self.assertFalse(Event.objects.filter(pk=availability.pk).exists())
+        self.assertTrue(self.event.assignment_was_if_needed)
+
+    def test_validate_does_not_replace_an_existing_assignment(self):
+        existing_assignment = Event.objects.create(
+            user=self.replacer,
+            tasks=self.task,
+            date=self.event.date,
+            is_available=False,
+        )
+
+        self.post("validate")
+
+        self.request.refresh_from_db()
+        self.event.refresh_from_db()
+        existing_assignment.refresh_from_db()
+        self.assertEqual(self.request.status, ReplacementRequest.Status.PENDING)
+        self.assertEqual(self.event.user, self.owner)
+        self.assertEqual(existing_assignment.user, self.replacer)
+
     def test_refuse_frees_slot_and_keeps_record(self):
         response = self.post("refuse")
         self.assertRedirects(
@@ -94,11 +144,17 @@ class ReplacementRequestHRTest(TestCase):
         Authorizations.objects.filter(
             user=self.replacer, task=self.task
         ).delete()
-        response = self.post("validate")
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            reverse("hr:replacement_requests"),
+            {"request_id": self.request.pk, "action": "validate"},
+            follow=True,
+        )
         self.assertRedirects(
             response, reverse("hr:replacement_requests"),
             fetch_redirect_response=False,
         )
+        self.assertContains(response, "The replacement user is not authorized")
         self.request.refresh_from_db()
         self.event.refresh_from_db()
         self.assertEqual(self.request.status, ReplacementRequest.Status.PENDING)

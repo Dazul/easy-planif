@@ -1,12 +1,14 @@
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseRedirect, HttpResponseForbidden
 from django.urls import reverse
 from urllib.parse import urlencode
+from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.views import generic
 from django.utils.safestring import mark_safe
+from django.utils import timezone
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
@@ -191,6 +193,22 @@ def replace(request):
         user=request.user, task=event.tasks
     ).exists():
         return HttpResponseForbidden("You are not authorized for this task.")
+    event_day = timezone.localtime(event.date).date()
+    if Event.objects.filter(
+        user=request.user,
+        date__date=event_day,
+        is_available=False,
+    ).exists():
+        messages.warning(
+            request,
+            "You are already assigned on this date, so you cannot "
+            "request another replacement.",
+        )
+        return_path = reverse("cal:replacements")
+        week_date = request.GET.get("week_date")
+        if week_date:
+            return_path += "?" + urlencode({"week_date": week_date})
+        return HttpResponseRedirect(return_path)
     # already requested by this user?
     if ReplacementRequest.objects.filter(
         event=event, replacement_user=request.user, status=ReplacementRequest.Status.PENDING

@@ -55,6 +55,89 @@ class ReplaceRequestTest(TestCase):
         self.assertEqual(self.event.user, self.owner)
         self.assertTrue(self.event.is_replaceable)
 
+    def test_available_user_can_request_replacement(self):
+        Event.objects.create(
+            user=self.replacer,
+            date=self.event.date,
+            is_available=True,
+        )
+        self.client.force_login(self.replacer)
+
+        response = self.client.get(self.url(self.event))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            ReplacementRequest.objects.filter(
+                event=self.event, replacement_user=self.replacer
+            ).exists()
+        )
+
+    def test_if_needed_user_can_request_replacement(self):
+        Event.objects.create(
+            user=self.replacer,
+            date=self.event.date,
+            is_available=True,
+            is_if_needed=True,
+        )
+        self.client.force_login(self.replacer)
+
+        response = self.client.get(self.url(self.event))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            ReplacementRequest.objects.filter(
+                event=self.event, replacement_user=self.replacer
+            ).exists()
+        )
+
+    def test_user_with_assigned_event_cannot_request_replacement(self):
+        Event.objects.create(
+            user=self.replacer,
+            tasks=self.task,
+            date=self.event.date,
+            is_available=False,
+        )
+        self.client.force_login(self.replacer)
+
+        response = self.client.get(
+            self.url(self.event) + "&week_date=2019-09-30",
+            follow=True,
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("cal:replacements") + "?week_date=2019-09-30",
+            fetch_redirect_response=False,
+        )
+        self.assertContains(
+            response,
+            "You are already assigned on this date",
+        )
+        self.assertEqual(ReplacementRequest.objects.count(), 0)
+
+    def test_assigned_user_sees_no_replacement_link(self):
+        Event.objects.create(
+            user=self.replacer,
+            tasks=self.task,
+            date=self.event.date,
+            is_available=False,
+        )
+        self.client.force_login(self.replacer)
+
+        response = self.client.get(
+            reverse("cal:replacements"),
+            {"week_date": "2019-09-30"},
+        )
+
+        self.assertContains(
+            response,
+            "(already assigned)",
+        )
+        self.assertNotContains(
+            response,
+            f"replacements/replace?event_id={self.event.pk}",
+        )
+
     def test_unauthorized_user_cannot_request(self):
         self.client.force_login(self.unauthorized)
         response = self.client.get(self.url(self.event))

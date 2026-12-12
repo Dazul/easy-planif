@@ -158,6 +158,15 @@ class ReplacementCalendar(Calendar):
                         f'<li> {event.tasks} '
                         f'(requested by {pending.replacement_user})</li>'
                     )
+                elif Event.objects.filter(
+                    user=self.current_user,
+                    date__date=timezone.localtime(event.date).date(),
+                    is_available=False,
+                ).exists():
+                    d += (
+                        f'<li> {event.tasks} '
+                        '(already assigned)</li>'
+                    )
                 elif Authorizations.objects.filter(user_id=self.current_user, task_id=event.tasks_id).exists():
                     link = f"replacements/replace?event_id={event.id}"
                     if self.week_date:
