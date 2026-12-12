@@ -7,6 +7,7 @@ from .models import Employee, PayrollPayment, WorkEntry
 class EmployeeAdmin(admin.ModelAdmin):
     list_display = (
         "employee_number",
+        "physical_card_id",
         "user",
         "hourly_rate",
         "hired_on",
@@ -14,7 +15,7 @@ class EmployeeAdmin(admin.ModelAdmin):
         "is_active",
     )
     list_filter = ("is_active",)
-    search_fields = ("employee_number", "user__username")
+    search_fields = ("employee_number", "physical_card_id", "user__username")
 
 
 @admin.register(WorkEntry)

@@ -14,6 +14,9 @@
       <ul class="list-group list-group-flush">
         <li class="list-group-item"><strong>{{ employee.user }}</strong></li>
         <li class="list-group-item">Number: {{ employee.employee_number }}</li>
+        <li class="list-group-item">
+          Physical card ID: {{ employee.physical_card_id|default:"-" }}
+        </li>
         <li class="list-group-item">Hired on: {{ employee.hired_on }}</li>
         <li class="list-group-item">
           Status: {{ employee.is_active|yesno:"Active,Inactive" }}

@@ -37,6 +37,25 @@ class EmployeeModelTest(TestCase):
         self.assertTrue(employee.is_active)
         self.assertIsNone(employee.left_on)
 
+    def test_physical_card_id_is_optional_and_unique(self):
+        employee = self.create_employee(physical_card_id="FECDA00C52B851CE818008D814743D12")
+        employee.save()
+        self.assertEqual(
+            employee.physical_card_id,
+            "FECDA00C52B851CE818008D814743D12",
+        )
+
+        other_user = CustomUser.objects.create_superuser(
+            username="e2", email="", password=""
+        )
+        duplicate = self.create_employee(
+            user=other_user,
+            employee_number="EMP002",
+            physical_card_id=employee.physical_card_id,
+        )
+        with self.assertRaises(ValidationError):
+            duplicate.save()
+
     def test_employee_str(self):
         employee = self.create_employee()
         employee.save()
@@ -145,6 +164,7 @@ class EmployeeUpdateViewTest(TestCase):
                 "last_name": "Updated",
                 "email": "after@example.com",
                 "employee_number": "EDIT002",
+                "physical_card_id": "FEC001",
                 "hourly_rate": "30.75",
                 "hired_on": "2026-01-05",
                 "left_on": "2026-11-30",
@@ -156,6 +176,7 @@ class EmployeeUpdateViewTest(TestCase):
         self.employee.refresh_from_db()
         self.employee.user.refresh_from_db()
         self.assertEqual(self.employee.employee_number, "EDIT002")
+        self.assertEqual(self.employee.physical_card_id, "FEC001")
         self.assertEqual(self.employee.hourly_rate, Decimal("30.75"))
         self.assertEqual(self.employee.left_on, date(2026, 11, 30))
         self.assertTrue(self.employee.is_active)
@@ -185,6 +206,7 @@ class EmployeeUpdateViewTest(TestCase):
                 "last_name": "",
                 "email": "",
                 "employee_number": "EDIT002",
+                "physical_card_id": "",
                 "hourly_rate": "30.75",
                 "hired_on": "2026-01-05",
                 "left_on": "",
