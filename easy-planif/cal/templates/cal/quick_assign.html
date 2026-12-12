@@ -4,10 +4,14 @@
     <input type="hidden" name="week_date" value="{{ week_date|default:'None' }}">
     <input type="hidden" name="task" value="{{ task.id }}">
     <input type="hidden" name="task_id" value="{{ task.id }}">
+    <input type="hidden" name="quick_assign" value="1">
+    <input type="hidden" name="start_time" value="{{ start_time }}">
+    <input type="hidden" name="end_time" value="{{ end_time }}">
     <input type="hidden" name="filter_user" value="{{ planning_filters.filter_user }}">
     <input type="hidden" name="filter_task" value="{{ planning_filters.filter_task }}">
     <input type="hidden" name="filter_role_group" value="{{ planning_filters.filter_role_group }}">
     <input type="hidden" name="filter_day" value="{{ planning_filters.filter_day }}">
     <button type="submit" class="quick-assign btn btn-outline-success btn-sm"
-            title="Assign {{ task }}">{{ task }}</button>
+            title="Assign {{ task }} {{ start_time }}-{{ end_time }}"
+            {% if not start_time or not end_time %}disabled{% endif %}>{{ task }}</button>
 </form>

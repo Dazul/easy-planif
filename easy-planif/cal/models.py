@@ -12,6 +12,8 @@ class Event(models.Model):
     is_if_needed = models.BooleanField(default=False)
     assignment_was_if_needed = models.BooleanField(default=False, editable=False)
     date = models.DateTimeField()
+    start_time = models.TimeField(blank=True, null=True)
+    end_time = models.TimeField(blank=True, null=True)
     is_replaceable = models.BooleanField(default=False)
 
     class Meta:
@@ -39,6 +41,18 @@ class Event(models.Model):
         if self.is_if_needed and not self.is_available:
             raise ValidationError(
                 {"content": "Event cannot be if needed and not available"}
+            )
+        if (self.start_time is None) != (self.end_time is None):
+            raise ValidationError(
+                "Both start and end times must be provided together."
+            )
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.end_time <= self.start_time
+        ):
+            raise ValidationError(
+                {"end_time": "The end time must be after the start time."}
             )
 
     def save(self, *args, **kwargs):
