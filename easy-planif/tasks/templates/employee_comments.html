@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,11 +15,11 @@
   <div class="container">
   {% if user.is_authenticated %}
   {% include "menu.html" %}
-  <h1 class="my-4">Comments</h1>
+  <h1 class="my-4">{% trans "Comments" %}</h1>
 
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{% url 'tasks:comments' %}">Comments</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'tasks:comments' %}">{% trans "Comments" %}</a></li>
       <li class="breadcrumb-item active" aria-current="page">{{ employee.user }}</li>
     </ol>
   </nav>
@@ -33,10 +33,10 @@
       <table class="table table-striped align-middle mb-0">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Comment</th>
-            <th>Author</th>
+            <th>{% trans "Date" %}</th>
+            <th>{% trans "Type" %}</th>
+            <th>{% trans "Comment" %}</th>
+            <th>{% trans "Author" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -51,16 +51,16 @@
         </tbody>
       </table>
       {% else %}
-        <p class="text-muted mb-0">No comments yet.</p>
+        <p class="text-muted mb-0">{% trans "No comments yet." %}</p>
       {% endif %}
     </div>
   </div>
 
   <a class="btn btn-primary"
      href="{% url 'tasks:addComment' %}?employee={{ employee.pk }}">
-    Add a comment for {{ employee.user }}
+    {% blocktranslate with employee_user=employee.user %}Add a comment for {{ employee_user }}{% endblocktranslate %}
   </a>
-  <a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">Back</a>
+  <a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">{% trans "Back" %}</a>
   {% endif %}
   </div>
 </body>

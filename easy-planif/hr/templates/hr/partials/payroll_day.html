@@ -1,21 +1,21 @@
-<div class="d-flex justify-content-between align-items-center my-4">
+{% load i18n %}<div class="d-flex justify-content-between align-items-center my-4">
   <a class="btn btn-outline-primary"
-     href="?date={{ payroll_day_previous|date:'Y-m-d' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">Previous day</a>
-  <h1>Daily payroll - {{ payroll_day|date:"F j, Y" }}</h1>
+     href="?date={{ payroll_day_previous|date:'Y-m-d' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">{% trans "Previous day" %}</a>
+  <h1>{% trans "Daily payroll -" %} {{ payroll_day|date:"F j, Y" }}</h1>
   <a class="btn btn-outline-primary"
-     href="?date={{ payroll_day_next|date:'Y-m-d' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">Next day</a>
+     href="?date={{ payroll_day_next|date:'Y-m-d' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">{% trans "Next day" %}</a>
 </div>
 <form method="get" class="row g-2 align-items-end mb-3">
   <div class="col-auto">
-    <label class="form-label" for="payroll-date">Day</label>
+    <label class="form-label" for="payroll-date">{% trans "Day" %}</label>
     <input id="payroll-date" type="date" name="date" value="{{ payroll_day|date:'Y-m-d' }}"
            class="form-control" required onchange="this.form.submit()">
   </div>
   <div class="col-auto">
-    <label class="form-label" for="payroll-employee">Employee</label>
+    <label class="form-label" for="payroll-employee">{% trans "Employee" %}</label>
     <select id="payroll-employee" name="employee_id" class="form-select"
             onchange="this.form.submit()">
-      <option value="">All employees</option>
+      <option value="">{% trans "All employees" %}</option>
       {% for employee in payroll_employees %}
         <option value="{{ employee.pk }}" {% if payroll_selected_employee.pk == employee.pk %}selected{% endif %}>
           {{ employee.user }} ({{ employee.employee_number }})
@@ -25,22 +25,22 @@
   </div>
   <div class="col-auto">
     <a class="btn btn-outline-secondary"
-       href="?year={{ payroll_day|date:'Y' }}&month={{ payroll_day|date:'n' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">Monthly view</a>
+       href="?year={{ payroll_day|date:'Y' }}&month={{ payroll_day|date:'n' }}{% if payroll_selected_employee %}&employee_id={{ payroll_selected_employee.pk }}{% endif %}">{% trans "Monthly view" %}</a>
   </div>
 </form>
 <div class="row mb-3">
   <div class="col-md-6"><div class="card"><div class="card-body">
-    <div class="text-muted">Worked hours</div>
+    <div class="text-muted">{% trans "Worked hours" %}</div>
     <strong class="fs-4">{{ payroll_day_total_hours }}</strong>
   </div></div></div>
   <div class="col-md-6"><div class="card"><div class="card-body">
-    <div class="text-muted">Wages due</div>
+    <div class="text-muted">{% trans "Wages due" %}</div>
     <strong class="fs-4">{{ payroll_day_total_due }}</strong>
   </div></div></div>
 </div>
 <table class="table table-striped">
   <thead>
-    <tr><th>Employee</th><th>Worked hours</th><th>Wages due</th></tr>
+    <tr><th>{% trans "Employee" %}</th><th>{% trans "Worked hours" %}</th><th>{% trans "Wages due" %}</th></tr>
   </thead>
   <tbody>
     {% for row in payroll_day_rows %}
@@ -50,12 +50,12 @@
         <td>{{ row.due }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="3">No approved work entry for this day.</td></tr>
+      <tr><td colspan="3">{% trans "No approved work entry for this day." %}</td></tr>
     {% endfor %}
   </tbody>
   <tfoot>
     <tr class="fw-bold">
-      <td>Total</td><td>{{ payroll_day_total_hours }}</td><td>{{ payroll_day_total_due }}</td>
+      <td>{% trans "Total" %}</td><td>{{ payroll_day_total_hours }}</td><td>{{ payroll_day_total_due }}</td>
     </tr>
   </tfoot>
 </table>

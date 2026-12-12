@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from accounts.models import CustomUser
 
 class Tasks(models.Model):
@@ -7,8 +8,8 @@ class Tasks(models.Model):
     counts_independently = models.BooleanField(
         default=False,
         help_text=(
-            "Count employees authorized for this task in its role group "
-            "whenever they are assigned another task."
+            _("Count employees authorized for this task in its role group "
+              "whenever they are assigned another task.")
         ),
     )
 

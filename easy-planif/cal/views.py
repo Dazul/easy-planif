@@ -2,6 +2,7 @@ from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseRedire
 from django.urls import reverse
 from urllib.parse import urlencode
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from django.contrib.auth.decorators import permission_required
 from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
@@ -213,13 +214,13 @@ def replace(request):
     """
     event = get_object_or_404(Event, id=request.GET.get("event_id"))
     if event.user == request.user:
-        return HttpResponseForbidden("You cannot replace yourself.")
+        return HttpResponseForbidden(_("You cannot replace yourself."))
     if not event.is_replaceable:
-        return HttpResponseForbidden("This event is not replaceable.")
+        return HttpResponseForbidden(_("This event is not replaceable."))
     if not Authorizations.objects.filter(
         user=request.user, task=event.tasks
     ).exists():
-        return HttpResponseForbidden("You are not authorized for this task.")
+        return HttpResponseForbidden(_("You are not authorized for this task."))
     event_day = timezone.localtime(event.date).date()
     if Event.objects.filter(
         user=request.user,
@@ -228,8 +229,8 @@ def replace(request):
     ).exists():
         messages.warning(
             request,
-            "You are already assigned on this date, so you cannot "
-            "request another replacement.",
+            _("You are already assigned on this date, so you cannot "
+              "request another replacement."),
         )
         return_path = reverse("cal:replacements")
         week_date = request.GET.get("week_date")
@@ -249,7 +250,7 @@ def replace(request):
     if ReplacementRequest.objects.filter(
         event=event, status=ReplacementRequest.Status.PENDING
     ).exists():
-        return HttpResponseForbidden("Someone already requested this replacement.")
+        return HttpResponseForbidden(_("Someone already requested this replacement."))
     ReplacementRequest.objects.create(
         event=event, replacement_user=request.user
     )
@@ -276,7 +277,7 @@ def update_event(request):
     if request.POST.get("action") == "delete":
         if event.is_available:
             return HttpResponseForbidden(
-                "Availability events cannot be removed from planning."
+                _("Availability events cannot be removed from planning.")
             )
         event.is_available = True
         event.is_if_needed = event.assignment_was_if_needed
@@ -347,7 +348,7 @@ def update_event(request):
 
     assignment_form = TaskAssignmentForm(request.POST)
     if not assignment_form.is_valid():
-        return HttpResponseBadRequest("Valid task and start/end times are required.")
+        return HttpResponseBadRequest(_("Valid task and start/end times are required."))
 
     task = assignment_form.cleaned_data["task_id"]
     if event.is_available:
@@ -464,7 +465,7 @@ class BookingTypeView(generic.ListView):
     @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_staff:
-            raise PermissionDenied("Staff members only.")
+            raise PermissionDenied(_("Staff members only."))
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):

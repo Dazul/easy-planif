@@ -1,5 +1,6 @@
 from django.forms import ModelForm, DateInput
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from tasks.models import Tasks
 from .models import Event, BookingType, Booking
 
@@ -18,7 +19,7 @@ class TaskAssignmentForm(forms.Form):
     start_time = cleaned_data.get("start_time")
     end_time = cleaned_data.get("end_time")
     if start_time and end_time and end_time <= start_time:
-      self.add_error("end_time", "The end time must be after the start time.")
+      self.add_error("end_time", _("The end time must be after the start time."))
     return cleaned_data
 
 
@@ -33,11 +34,11 @@ class PlanningEventEditForm(forms.ModelForm):
 
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    self.fields["tasks"].label = "Tâche"
-    self.fields["tasks"].empty_label = "Choisir une tâche"
+    self.fields["tasks"].label = _("Task")
+    self.fields["tasks"].empty_label = _("Choose a task")
     self.fields["tasks"].required = True
-    self.fields["start_time"].label = "Heure de début"
-    self.fields["end_time"].label = "Heure de fin"
+    self.fields["start_time"].label = _("Start time")
+    self.fields["end_time"].label = _("End time")
     self.fields["start_time"].required = True
     self.fields["end_time"].required = True
 

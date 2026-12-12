@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -46,10 +46,10 @@
       {% elif show_work_calendar %}
         {% include "hr/partials/work_calendar.html" %}
       {% else %}
-        <h1>Working Time Management, you are authenticated.</h1>
+        <h1>{% trans "Working Time Management, you are authenticated." %}</h1>
       {% endif %}
     {% else %}
-      <h1>Working Time Management, you are not authenticated.</h1>
+      <h1>{% trans "Working Time Management, you are not authenticated." %}</h1>
     {% endif %}
   </div>
 </body>

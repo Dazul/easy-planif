@@ -1,16 +1,16 @@
-<div class="d-flex justify-content-between align-items-center my-4">
+{% load i18n %}<div class="d-flex justify-content-between align-items-center my-4">
   {% if calendar_is_week %}
     <a class="btn btn-outline-primary"
-       href="?view=week&week_date={{ calendar_week_previous|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Previous week</a>
-    <h1>{% if employee_calendar %}My working time - {% endif %}{{ calendar_week_start|date:"M j" }}–{{ calendar_week_end|date:"M j, Y" }}</h1>
+       href="?view=week&week_date={{ calendar_week_previous|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Previous week" %}</a>
+    <h1>{% if employee_calendar %}{% trans "My working time -" %} {% endif %}{{ calendar_week_start|date:"M j" }}–{{ calendar_week_end|date:"M j, Y" }}</h1>
     <a class="btn btn-outline-primary"
-       href="?view=week&week_date={{ calendar_week_next|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Next week</a>
+       href="?view=week&week_date={{ calendar_week_next|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Next week" %}</a>
   {% else %}
     <a class="btn btn-outline-primary"
-       href="?year={{ previous_year }}&month={{ previous_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Previous month</a>
-    <h1>{% if employee_calendar %}My working time - {% endif %}{{ calendar_month|date:"F Y" }}</h1>
+       href="?year={{ previous_year }}&month={{ previous_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Previous month" %}</a>
+    <h1>{% if employee_calendar %}{% trans "My working time -" %} {% endif %}{{ calendar_month|date:"F Y" }}</h1>
     <a class="btn btn-outline-primary"
-       href="?year={{ next_year }}&month={{ next_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Next month</a>
+       href="?year={{ next_year }}&month={{ next_month }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Next month" %}</a>
   {% endif %}
 </div>
 {% if not employee_calendar %}
@@ -23,10 +23,10 @@
       <input type="hidden" name="month" value="{{ calendar_month|date:'n' }}">
     {% endif %}
     <div class="col-auto">
-      <label class="form-label" for="work-employee">Employee</label>
+      <label class="form-label" for="work-employee">{% trans "Employee" %}</label>
       <select id="work-employee" name="employee_id" class="form-select"
               onchange="this.form.submit()">
-        <option value="">All employees</option>
+        <option value="">{% trans "All employees" %}</option>
         {% for employee in work_employees %}
           <option value="{{ employee.pk }}" {% if work_selected_employee.pk == employee.pk %}selected{% endif %}>
             {{ employee.user }} ({{ employee.employee_number }})
@@ -37,10 +37,10 @@
     <div class="col-auto">
       {% if calendar_is_week %}
         <a class="btn btn-outline-secondary"
-           href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Month view</a>
+           href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Month view" %}</a>
       {% else %}
         <a class="btn btn-outline-secondary"
-           href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">Week view</a>
+           href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}">{% trans "Week view" %}</a>
       {% endif %}
     </div>
   </form>
@@ -48,18 +48,18 @@
   <div class="mb-3">
     {% if calendar_is_week %}
       <a class="btn btn-outline-secondary"
-         href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}">Month view</a>
+         href="?year={{ calendar_month|date:'Y' }}&month={{ calendar_month|date:'n' }}">{% trans "Month view" %}</a>
     {% else %}
       <a class="btn btn-outline-secondary"
-         href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}">Week view</a>
+         href="?view=week&week_date={{ calendar_week_anchor|date:'Y-m-d' }}">{% trans "Week view" %}</a>
     {% endif %}
   </div>
 {% endif %}
 <table class="table table-bordered">
   <thead>
     <tr>
-      <th>Monday</th><th>Tuesday</th><th>Wednesday</th>
-      <th>Thursday</th><th>Friday</th><th>Saturday</th><th>Sunday</th>
+      <th>{% trans "Monday" %}</th><th>{% trans "Tuesday" %}</th><th>{% trans "Wednesday" %}</th>
+      <th>{% trans "Thursday" %}</th><th>{% trans "Friday" %}</th><th>{% trans "Saturday" %}</th><th>{% trans "Sunday" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -77,7 +77,7 @@
                 {{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}
               </div>
             {% empty %}
-              <div class="small text-muted mt-2">No entry</div>
+              <div class="small text-muted mt-2">{% trans "No entry" %}</div>
             {% endfor %}
           </td>
         {% endfor %}

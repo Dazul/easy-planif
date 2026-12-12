@@ -1,16 +1,16 @@
-<h1 class="my-4">Employees</h1>
+{% load i18n %}<h1 class="my-4">{% trans "Employees" %}</h1>
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Employee</th>
-      <th>Employee number</th>
-      <th>Physical card ID</th>
-      <th>Hourly rate</th>
-      <th>Hired on</th>
-      <th>Left on</th>
-      <th>Status</th>
-      <th>Information</th>
-      <th>Access</th>
+      <th>{% trans "Employee" %}</th>
+      <th>{% trans "Employee number" %}</th>
+      <th>{% trans "Physical card ID" %}</th>
+      <th>{% trans "Hourly rate" %}</th>
+      <th>{% trans "Hired on" %}</th>
+      <th>{% trans "Left on" %}</th>
+      <th>{% trans "Status" %}</th>
+      <th>{% trans "Information" %}</th>
+      <th>{% trans "Access" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -26,18 +26,18 @@
         <td>
           <a class="btn btn-sm btn-outline-primary"
              href="{% url 'hr:employee_edit' employee_id=employee.pk %}">
-            Edit
+            {% trans "Edit" %}
           </a>
         </td>
         <td>
           <a class="btn btn-sm btn-outline-primary"
              href="{% url 'hr:employee_access' employee_id=employee.pk %}">
-            Manage access
+            {% trans "Manage access" %}
           </a>
         </td>
       </tr>
     {% empty %}
-      <tr><td colspan="9">No employees found.</td></tr>
+      <tr><td colspan="9">{% trans "No employees found." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

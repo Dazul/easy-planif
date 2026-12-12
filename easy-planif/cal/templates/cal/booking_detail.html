@@ -1,55 +1,56 @@
 {% extends 'cal/base.html' %}
+{% load i18n %}
 {% block content %}
 <div class="clearfix">
     <nav class="navbar">
-	<a class="btn btn-info left" href="{% url 'cal:bookings' %}?month={{ booking.date|date:'Y-n' }}"> Back to bookings </a>
+	<a class="btn btn-info left" href="{% url 'cal:bookings' %}?month={{ booking.date|date:'Y-n' }}"> {% trans "Back to bookings" %} </a>
     {% if perms.cal.bookings_manager %}
-    <a class="btn btn-secondary center" href="{% url 'cal:booking_edit' booking.id %}"> Edit booking </a>
+    <a class="btn btn-secondary center" href="{% url 'cal:booking_edit' booking.id %}"> {% trans "Edit booking" %} </a>
     {% endif %}
     </nav>
 </div>
 <h2>{{ booking.booking_name }}</h2>
 <table class="table table-striped">
   <tbody>
-    <tr><th scope="row">Type</th><td>
+    <tr><th scope="row">{% trans "Type" %}</th><td>
       {% if booking.booking_type %}
         <span class="badge" style="background-color: {{ booking.booking_type.color }};">{{ booking.booking_type }}</span>
       {% else %} - {% endif %}
     </td></tr>
-    <tr><th scope="row">Date</th><td>{{ booking.date }}</td></tr>
-    <tr><th scope="row">Confirmed</th><td>{{ booking.is_confirmed|yesno:"yes,no" }}</td></tr>
-    <tr><th scope="row">Cancelled</th><td>{{ booking.is_cancelled|yesno:"yes,no" }}</td></tr>
+    <tr><th scope="row">{% trans "Date" %}</th><td>{{ booking.date }}</td></tr>
+    <tr><th scope="row">{% trans "Confirmed" %}</th><td>{{ booking.is_confirmed|yesno:"yes,no" }}</td></tr>
+    <tr><th scope="row">{% trans "Cancelled" %}</th><td>{{ booking.is_cancelled|yesno:"yes,no" }}</td></tr>
     {% if booking.date_report %}
-    <tr><th scope="row">Reported to</th><td>{{ booking.date_report }}</td></tr>
+    <tr><th scope="row">{% trans "Reported to" %}</th><td>{{ booking.date_report }}</td></tr>
     {% endif %}
-    <tr><th scope="row">Hours</th><td>{{ booking.hour_start }} &rarr; {{ booking.hour_end }}</td></tr>
-    <tr><th scope="row">Come all weather</th><td>{{ booking.come_all_weather|yesno:"yes,no" }}</td></tr>
-    <tr><th scope="row">Group leader</th><td>{{ booking.group_leader_name }}</td></tr>
-    <tr><th scope="row">Address</th><td>{{ booking.group_leader_address }}</td></tr>
-    <tr><th scope="row">Email</th><td>{{ booking.group_leader_email }}</td></tr>
+    <tr><th scope="row">{% trans "Hours" %}</th><td>{{ booking.hour_start }} &rarr; {{ booking.hour_end }}</td></tr>
+    <tr><th scope="row">{% trans "Come all weather" %}</th><td>{{ booking.come_all_weather|yesno:"yes,no" }}</td></tr>
+    <tr><th scope="row">{% trans "Group leader" %}</th><td>{{ booking.group_leader_name }}</td></tr>
+    <tr><th scope="row">{% trans "Address" %}</th><td>{{ booking.group_leader_address }}</td></tr>
+    <tr><th scope="row">{% trans "Email" %}</th><td>{{ booking.group_leader_email }}</td></tr>
     {% if booking.group_leader_phone %}
-    <tr><th scope="row">Phone</th><td>{{ booking.group_leader_phone }}</td></tr>
+    <tr><th scope="row">{% trans "Phone" %}</th><td>{{ booking.group_leader_phone }}</td></tr>
     {% endif %}
-    <tr><th scope="row">Participants</th><td>{{ booking.nbr_adult }} adults, {{ booking.nbr_child }} children, {{ booking.nbr_wheelchair }} wheelchair</td></tr>
-    <tr><th scope="row">Prices</th><td>adult {{ booking.price_adult }}, child {{ booking.price_child }}</td></tr>
-    <tr><th scope="row">Meal</th><td>
-      {% if booking.meal_included %}included (adult {{ booking.meal_price_adult }}, child {{ booking.meal_price_child }}){% else %}not included{% endif %}
+    <tr><th scope="row">{% trans "Participants" %}</th><td>{% blocktranslate with adults=booking.nbr_adult children=booking.nbr_child wheelchairs=booking.nbr_wheelchair %}{{ adults }} adults, {{ children }} children, {{ wheelchairs }} wheelchair{% endblocktranslate %}</td></tr>
+    <tr><th scope="row">{% trans "Prices" %}</th><td>{% blocktranslate with adult=booking.price_adult child=booking.price_child %}adult {{ adult }}, child {{ child }}{% endblocktranslate %}</td></tr>
+    <tr><th scope="row">{% trans "Meal" %}</th><td>
+      {% if booking.meal_included %}{% blocktranslate with adult=booking.meal_price_adult child=booking.meal_price_child %}included (adult {{ adult }}, child {{ child }}){% endblocktranslate %}{% else %}{% trans "not included" %}{% endif %}
     </td></tr>
-    <tr><th scope="row">Total</th><td>{{ booking.price_total }}</td></tr>
+    <tr><th scope="row">{% trans "Total" %}</th><td>{{ booking.price_total }}</td></tr>
     {% if booking.comments %}
-    <tr><th scope="row">Comments</th><td>{{ booking.comments }}</td></tr>
+    <tr><th scope="row">{% trans "Comments" %}</th><td>{{ booking.comments }}</td></tr>
     {% endif %}
     {% if booking.meal_comments %}
-    <tr><th scope="row">Meal comments</th><td>{{ booking.meal_comments }}</td></tr>
+    <tr><th scope="row">{% trans "Meal comments" %}</th><td>{{ booking.meal_comments }}</td></tr>
     {% endif %}
-    <tr><th scope="row">Last modified by</th><td>{{ booking.last_author|default:"-" }}</td></tr>
-    <tr><th scope="row">Created by</th><td>{{ booking.created_by|default:"-" }}</td></tr>
+    <tr><th scope="row">{% trans "Last modified by" %}</th><td>{{ booking.last_author|default:"-" }}</td></tr>
+    <tr><th scope="row">{% trans "Created by" %}</th><td>{{ booking.created_by|default:"-" }}</td></tr>
   </tbody>
 </table>
-<h3>Change history</h3>
+<h3>{% trans "Change history" %}</h3>
 <table class="table table-striped">
   <thead>
-    <tr><th>Date</th><th>Changed by</th><th>Action</th><th>Changes</th></tr>
+    <tr><th>{% trans "Date" %}</th><th>{% trans "Changed by" %}</th><th>{% trans "Action" %}</th><th>{% trans "Changes" %}</th></tr>
   </thead>
   <tbody>
     {% for history in booking.history.all %}
@@ -66,7 +67,7 @@
         </td>
       </tr>
     {% empty %}
-      <tr><td colspan="4">No change history available.</td></tr>
+      <tr><td colspan="4">{% trans "No change history available." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

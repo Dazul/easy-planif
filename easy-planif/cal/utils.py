@@ -5,6 +5,7 @@ from django.db.models import Count, F, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.html import escape, format_html
+from django.utils.translation import gettext as _
 from tasks.models import Tasks, Authorizations
 from accounts.models import CustomUser
 from .models import Event, Booking, ReplacementRequest
@@ -37,7 +38,7 @@ class Calendar(HTMLCalendar):
             if event.user == self.current_user:
                 event_found = True
                 if event.is_available:
-                    label = "Available" + (" (if needed)" if event.is_if_needed else "")
+                    label = _("Available") + (_(" (if needed)") if event.is_if_needed else "")
                     d += (
                         f'<li> <a href="toggle_if_needed?event_id={event.id}'
                         f'&month={self.year:04d}-{self.month:02d}">{label}</a> </li>'
@@ -89,14 +90,14 @@ class GlobalCalendar(Calendar):
         if len(events_per_day) != 0:
             for event in events_per_day:
                 if event.is_available:
-                    label = "Available" + (" (if needed)" if event.is_if_needed else "")
+                    label = _("Available") + (_(" (if needed)") if event.is_if_needed else "")
                     d += f'<li> {label} </li>'
                 else:
                     d += f'<li> {event.tasks}{event_time_label(event)} </li>'
         return f'<td style="height:30px;"><ul> {d} </ul></td>'
 
     def weekheader(self, theweek, role_counts=None):
-        w = '<tr><th>User</th>'
+        w = '<tr><th>' + _("User") + '</th>'
         booking_totals = {
             row["date"]: row
             for row in Booking.objects.filter(
@@ -119,8 +120,8 @@ class GlobalCalendar(Calendar):
             )
             w += (
                 f'<th>{day.strftime("%Y-%m-%d")}<br>'
-                f'<small>Bookings: {totals["booking_count"]}<br>'
-                f'Expected people: {totals["people_count"]}'
+                f'<small>' + _('Bookings: %(count)s') % {'count': totals['booking_count']} + '<br>'
+                + _('Expected people: %(count)s') % {'count': totals['people_count']}
             )
             if role_counts is not None:
                 w += ''.join(
@@ -171,7 +172,8 @@ class ReplacementCalendar(Calendar):
                     d += (
                         f'<li> {event.tasks} '
                         f'{event_time_label(event)}'
-                        f'(requested by {pending.replacement_user})</li>'
+                        + _('(requested by %(user)s)') % {'user': pending.replacement_user}
+                        + '</li>'
                     )
                 elif Event.objects.filter(
                     user=self.current_user,
@@ -180,7 +182,7 @@ class ReplacementCalendar(Calendar):
                 ).exists():
                     d += (
                         f'<li> {event.tasks} '
-                        '(already assigned)</li>'
+                        + _('(already assigned)') + '</li>'
                     )
                 elif Authorizations.objects.filter(user_id=self.current_user, task_id=event.tasks_id).exists():
                     link = f"replacements/replace?event_id={event.id}"
@@ -195,7 +197,7 @@ class ReplacementCalendar(Calendar):
         return f'<td class="day"><ul> {d} </ul></td>'
 
     def weekheader(self, theweek):
-        w = '<tr><th>User</th>'
+        w = '<tr><th>' + _("User") + '</th>'
         for day in theweek:
             w += f'<th>{day.strftime("%Y-%m-%d")}</th>'
         w += '</tr>'
@@ -341,9 +343,9 @@ class PlanningCalendar(GlobalCalendar):
     @staticmethod
     def event_detail_button(event):
         if event.is_available:
-            label = "Available"
+            label = _("Available")
             if event.is_if_needed:
-                label += " (if needed)"
+                label += _(" (if needed)")
         else:
             label = str(event.tasks)
         if event.start_time and event.end_time:
@@ -401,7 +403,7 @@ class PlanningCalendar(GlobalCalendar):
                     d += f'<li>{self.event_detail_button(event)}</li>'
                 elif event.is_available:
                     if event.is_if_needed:
-                        d += '<li class="if-needed-info"> If needed </li>'
+                        d += '<li class="if-needed-info">' + _("If needed") + ' </li>'
                     rendered = self.define_form(event.id, request)
                     if '<form' in rendered:
                         # a quick-assign button renders outside the ul,
@@ -553,8 +555,8 @@ class BookingsCalendar(HTMLCalendar):
                 entry_style = 'background-color: #eeeeee;'
             rep = ''
             if booking.date_report:
-                rep = f' (report: {booking.date_report})'
-            status = " (cancelled)" if booking.is_cancelled else ""
+                rep = ' (' + _('report: %(date)s') % {'date': booking.date_report} + ')'
+            status = " (" + _("cancelled") + ")" if booking.is_cancelled else ""
             d += (
                 f'<li>'
                 f'<a class="booking-entry" href="bookings/{booking.id}" '
