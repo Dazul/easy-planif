@@ -1268,7 +1268,7 @@ class WorkEntryModelTest(TestCase):
     def test_status_choices(self):
         self.assertEqual(
             [s.value for s in WorkEntry.Status],
-            ["draft", "approved", "rejected"],
+            ["draft", "approved"],
         )
 
     def test_ordering_most_recent_first(self):
