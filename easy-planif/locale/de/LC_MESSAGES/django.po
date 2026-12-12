@@ -1,0 +1,1365 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 12:40+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: accounts/forms.py:57 hr/forms.py:39
+msgid "Active employee"
+msgstr "Aktiver Mitarbeiter"
+
+#: accounts/forms.py:74 accounts/forms.py:102
+msgid "An employee with this number already exists."
+msgstr "Ein Mitarbeiter mit dieser Nummer existiert bereits."
+
+#: accounts/forms.py:120
+msgid "The user or employee could not be created."
+msgstr "Der Benutzer oder Mitarbeiter konnte nicht erstellt werden."
+
+#: accounts/templates/users.html:24
+msgid "Users"
+msgstr "Benutzer"
+
+#: accounts/templates/users.html:32
+msgid "Send password reset"
+msgstr "Passwort-Zurücksetzung senden"
+
+#: accounts/templates/users.html:35
+msgid "No email address"
+msgstr "Keine E-Mail-Adresse"
+
+#: accounts/templates/users.html:39
+msgid "No users."
+msgstr "Keine Benutzer."
+
+#: accounts/templates/users.html:42 accounts/templates/users.html:46
+msgid "Create user and employee"
+msgstr "Benutzer und Mitarbeiter erstellen"
+
+#: accounts/views.py:48 accounts/views.py:81 cal/views.py:468 hr/views.py:44
+msgid "Staff members only."
+msgstr "Nur für Administratoren."
+
+#: accounts/views.py:87
+#, python-format
+msgid "%(username)s does not have an email address."
+msgstr "%(username)s hat keine E-Mail-Adresse."
+
+#: accounts/views.py:91 accounts/views.py:114
+#, python-format
+msgid "A password reset email cannot be sent to %(username)s."
+msgstr "Eine E-Mail zum Zurücksetzen des Passworts kann nicht an %(username)s gesendet werden."
+
+#: accounts/views.py:109
+#, python-format
+msgid "A password reset email was sent to %(email)s."
+msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde an %(email)s gesendet."
+
+#: cal/forms.py:22 cal/models.py:56 hr/models.py:211
+msgid "The end time must be after the start time."
+msgstr "Die Endzeit muss nach der Startzeit liegen."
+
+#: cal/forms.py:37 cal/templates/cal/planning.html:35
+#: cal/templates/cal/planning.html:96 cal/templates/cal/planning.html:168
+#: hr/templates/hr/partials/replacement_requests.html:16
+#: tasks/templates/tasks.html:24
+msgid "Task"
+msgstr "Aufgabe"
+
+#: cal/forms.py:38 cal/templates/cal/planning.html:98
+#: cal/templates/cal/planning.html:170
+msgid "Choose a task"
+msgstr "Aufgabe wählen"
+
+#: cal/forms.py:40 cal/templates/cal/planning.html:158
+msgid "Start time"
+msgstr "Startzeit"
+
+#: cal/forms.py:41 cal/templates/cal/planning.html:163
+msgid "End time"
+msgstr "Endzeit"
+
+#: cal/models.py:35
+msgid "Event cannot have a task and be available"
+msgstr "Ein Ereignis kann nicht sowohl eine Aufgabe haben als auch verfügbar sein"
+
+#: cal/models.py:38
+msgid "Event must have a task is not available"
+msgstr "Ein nicht verfügbares Ereignis muss eine Aufgabe haben"
+
+#: cal/models.py:41
+msgid "Unauthorized"
+msgstr "Nicht berechtigt"
+
+#: cal/models.py:44
+msgid "Event cannot be if needed and not available"
+msgstr "Ein Ereignis kann nicht „bei Bedarf“ und nicht verfügbar sein"
+
+#: cal/models.py:48
+msgid "Both start and end times must be provided together."
+msgstr "Start- und Endzeit müssen zusammen angegeben werden."
+
+#: cal/models.py:120
+msgid "Only pending requests can be validated."
+msgstr "Nur ausstehende Anfragen können genehmigt werden."
+
+#: cal/models.py:127
+msgid "The replacement user is not authorized for the task."
+msgstr "Der Vertreter ist für diese Aufgabe nicht berechtigt."
+
+#: cal/models.py:138
+msgid "The replacement user already has an assigned event on this date."
+msgstr "Der Vertreter hat an diesem Datum bereits ein zugewiesenes Ereignis."
+
+#: cal/models.py:157
+msgid "Only pending requests can be refused."
+msgstr "Nur ausstehende Anfragen können abgelehnt werden."
+
+#: cal/models.py:167
+msgid "Color code shown in the bookings calendar (hex, e.g. #17a2b8)"
+msgstr "Farbcode im Buchungskalender (hex, z. B. #17a2b8)"
+
+#: cal/models.py:216
+msgid "Booking start must be before booking end"
+msgstr "Der Beginn der Buchung muss vor dem Ende liegen"
+
+#: cal/templates/cal/base.html:26
+msgid "Event was not created!"
+msgstr "Ereignis wurde nicht erstellt!"
+
+#: cal/templates/cal/booking_day.html:6 cal/templates/cal/booking_detail.html:6
+#: cal/templates/cal/booking_edit.html:8
+msgid "Back to bookings"
+msgstr "Zurück zu den Buchungen"
+
+#: cal/templates/cal/booking_day.html:9
+#, python-format
+msgid "Bookings for %(day)s"
+msgstr "Buchungen für %(day)s"
+
+#: cal/templates/cal/booking_day.html:12
+msgid "Name"
+msgstr "Name"
+
+#: cal/templates/cal/booking_day.html:12
+#: cal/templates/cal/booking_detail.html:15
+#: tasks/templates/employee_comments.html:37
+msgid "Type"
+msgstr "Typ"
+
+#: cal/templates/cal/booking_day.html:12
+#: cal/templates/cal/booking_detail.html:26
+#: hr/templates/hr/partials/work_day.html:45
+msgid "Hours"
+msgstr "Zeiten"
+
+#: cal/templates/cal/booking_day.html:12
+#: cal/templates/cal/booking_detail.html:34
+msgid "Participants"
+msgstr "Teilnehmer"
+
+#: cal/templates/cal/booking_day.html:12
+#: cal/templates/cal/booking_detail.html:39
+#: hr/templates/hr/partials/payroll_day.html:58
+#: hr/templates/hr/partials/payroll_summary.html:81
+msgid "Total"
+msgstr "Gesamt"
+
+#: cal/templates/cal/booking_day.html:24
+#: cal/templates/cal/booking_detail.html:34
+#, python-format
+msgid "%(adults)s adults, %(children)s children, %(wheelchairs)s wheelchair"
+msgstr "%(adults)s Erwachsene, %(children)s Kinder, %(wheelchairs)s Rollstühle"
+
+#: cal/templates/cal/booking_day.html:28
+msgid "No bookings for this day."
+msgstr "Keine Buchungen für diesen Tag."
+
+#: cal/templates/cal/booking_detail.html:8
+#: cal/templates/cal/booking_edit.html:11
+msgid "Edit booking"
+msgstr "Buchung bearbeiten"
+
+#: cal/templates/cal/booking_detail.html:20
+#: cal/templates/cal/booking_detail.html:53 cal/templates/cal/planning.html:154
+#: hr/templates/hr/partials/payroll_summary.html:43
+#: hr/templates/hr/partials/replacement_requests.html:15
+#: tasks/templates/employee_comments.html:36
+msgid "Date"
+msgstr "Datum"
+
+#: cal/templates/cal/booking_detail.html:21
+msgid "Confirmed"
+msgstr "Bestätigt"
+
+#: cal/templates/cal/booking_detail.html:22
+msgid "Cancelled"
+msgstr "Storniert"
+
+#: cal/templates/cal/booking_detail.html:24
+msgid "Reported to"
+msgstr "Verlegt auf"
+
+#: cal/templates/cal/booking_detail.html:27
+msgid "Come all weather"
+msgstr "Kommt bei jedem Wetter"
+
+#: cal/templates/cal/booking_detail.html:28
+msgid "Group leader"
+msgstr "Gruppenleitung"
+
+#: cal/templates/cal/booking_detail.html:29
+msgid "Address"
+msgstr "Adresse"
+
+#: cal/templates/cal/booking_detail.html:30
+msgid "Email"
+msgstr "E-Mail"
+
+#: cal/templates/cal/booking_detail.html:32
+msgid "Phone"
+msgstr "Telefon"
+
+#: cal/templates/cal/booking_detail.html:35
+msgid "Prices"
+msgstr "Preise"
+
+#: cal/templates/cal/booking_detail.html:35
+#, python-format
+msgid "adult %(adult)s, child %(child)s"
+msgstr "Erwachsener %(adult)s, Kind %(child)s"
+
+#: cal/templates/cal/booking_detail.html:36
+msgid "Meal"
+msgstr "Mahlzeit"
+
+#: cal/templates/cal/booking_detail.html:37
+#, python-format
+msgid "included (adult %(adult)s, child %(child)s)"
+msgstr "inklusive (Erwachsener %(adult)s, Kind %(child)s)"
+
+#: cal/templates/cal/booking_detail.html:37
+msgid "not included"
+msgstr "nicht inklusive"
+
+#: cal/templates/cal/booking_detail.html:41 tasks/templates/comments.html:18
+#: tasks/templates/comments.html:32 tasks/templates/employee_comments.html:18
+#: tasks/templates/employee_comments.html:22
+msgid "Comments"
+msgstr "Kommentare"
+
+#: cal/templates/cal/booking_detail.html:44
+msgid "Meal comments"
+msgstr "Kommentare zur Mahlzeit"
+
+#: cal/templates/cal/booking_detail.html:46
+msgid "Last modified by"
+msgstr "Zuletzt geändert von"
+
+#: cal/templates/cal/booking_detail.html:47
+msgid "Created by"
+msgstr "Erstellt von"
+
+#: cal/templates/cal/booking_detail.html:50
+msgid "Change history"
+msgstr "Änderungsverlauf"
+
+#: cal/templates/cal/booking_detail.html:53
+msgid "Changed by"
+msgstr "Geändert von"
+
+#: cal/templates/cal/booking_detail.html:53
+#: hr/templates/hr/partials/payroll_summary.html:43
+#: hr/templates/hr/partials/replacement_requests.html:21
+#: hr/templates/hr/partials/work_day.html:46
+msgid "Action"
+msgstr "Aktion"
+
+#: cal/templates/cal/booking_detail.html:53
+msgid "Changes"
+msgstr "Änderungen"
+
+#: cal/templates/cal/booking_detail.html:70
+msgid "No change history available."
+msgstr "Kein Änderungsverlauf vorhanden."
+
+#: cal/templates/cal/booking_type.html:19
+msgid "Add Booking Type"
+msgstr "Buchungstyp hinzufügen"
+
+#: cal/templates/cal/bookings.html:6 cal/templates/cal/calendar.html:5
+msgid "Previous Month"
+msgstr "Voriger Monat"
+
+#: cal/templates/cal/bookings.html:8
+msgid "Add booking"
+msgstr "Buchung hinzufügen"
+
+#: cal/templates/cal/bookings.html:10 cal/templates/cal/calendar.html:6
+msgid "Next Month"
+msgstr "Nächster Monat"
+
+#: cal/templates/cal/dropdown_planning.html:24
+msgid "Assign"
+msgstr "Zuweisen"
+
+#: cal/templates/cal/global_calendar.html:5 cal/templates/cal/planning.html:79
+#: cal/templates/cal/replacements.html:5
+msgid "Previous Week"
+msgstr "Vorige Woche"
+
+#: cal/templates/cal/global_calendar.html:6 cal/templates/cal/planning.html:124
+#: cal/templates/cal/replacements.html:6
+msgid "Next Week"
+msgstr "Nächste Woche"
+
+#: cal/templates/cal/planning.html:18
+msgid "Week of"
+msgstr "Woche vom"
+
+#: cal/templates/cal/planning.html:23
+#: hr/templates/hr/partials/employee_access.html:13
+#: hr/templates/hr/partials/employee_list.html:5
+#: hr/templates/hr/partials/payroll_day.html:15
+#: hr/templates/hr/partials/payroll_day.html:43
+#: hr/templates/hr/partials/payroll_summary.html:15
+#: hr/templates/hr/partials/payroll_summary.html:43
+#: hr/templates/hr/partials/work_calendar.html:26
+#: hr/templates/hr/partials/work_day.html:15
+#: hr/templates/hr/partials/work_day.html:44
+#: tasks/templates/authorizations.html:30 tasks/templates/comments.html:30
+msgid "Employee"
+msgstr "Mitarbeiter"
+
+#: cal/templates/cal/planning.html:25
+#: hr/templates/hr/partials/payroll_day.html:18
+#: hr/templates/hr/partials/payroll_summary.html:18
+#: hr/templates/hr/partials/work_calendar.html:29
+#: hr/templates/hr/partials/work_day.html:18
+msgid "All employees"
+msgstr "Alle Mitarbeiter"
+
+#: cal/templates/cal/planning.html:37
+msgid "All tasks"
+msgstr "Alle Aufgaben"
+
+#: cal/templates/cal/planning.html:47 tasks/templates/tasks.html:24
+msgid "Role group"
+msgstr "Rollengruppe"
+
+#: cal/templates/cal/planning.html:49
+msgid "All role groups"
+msgstr "Alle Rollengruppen"
+
+#: cal/templates/cal/planning.html:60
+#: hr/templates/hr/partials/payroll_day.html:10
+msgid "Day"
+msgstr "Tag"
+
+#: cal/templates/cal/planning.html:62
+msgid "Whole week"
+msgstr "Ganze Woche"
+
+#: cal/templates/cal/planning.html:72
+msgid "Apply filters"
+msgstr "Filter anwenden"
+
+#: cal/templates/cal/planning.html:74 tasks/templates/authorizations.html:24
+#: tasks/templates/comments.html:24
+msgid "Clear"
+msgstr "Löschen"
+
+#: cal/templates/cal/planning.html:92
+msgid "Fast assignment"
+msgstr "Schnelle Zuweisung"
+
+#: cal/templates/cal/planning.html:113
+msgid "Start Hour"
+msgstr "Startzeit"
+
+#: cal/templates/cal/planning.html:118
+msgid "End Hour"
+msgstr "Endzeit"
+
+#: cal/templates/cal/planning.html:144
+#: hr/templates/hr/partials/employee_list.html:29 tasks/templates/tasks.html:33
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: cal/templates/cal/planning.html:146
+msgid "Close"
+msgstr "Schließen"
+
+#: cal/templates/cal/planning.html:150 cal/utils.py:100 cal/utils.py:200
+msgid "User"
+msgstr "Benutzer"
+
+#: cal/templates/cal/planning.html:189
+msgid "Delete this event?"
+msgstr "Dieses Ereignis löschen?"
+
+#: cal/templates/cal/planning.html:189
+msgid "Delete"
+msgstr "Löschen"
+
+#: cal/templates/cal/planning.html:191
+#: hr/templates/hr/partials/employee_edit.html:37
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: cal/templates/cal/planning.html:192
+#: hr/templates/hr/partials/employee_access.html:67
+#: tasks/templates/employee_authorizations.html:46
+msgid "Save"
+msgstr "Speichern"
+
+#: cal/templates/cal/quick_assign.html:15
+#, python-format
+msgid "Assign %(task)s %(start)s-%(end)s"
+msgstr "%(task)s zuweisen %(start)s-%(end)s"
+
+#: cal/templates/cal/remove_planning_day.html:15
+msgid "Remove this day"
+msgstr "Diesen Tag entfernen"
+
+#: cal/templates/cal/remove_planning_day.html:16
+msgid "Remove this employee day from planning?"
+msgstr "Diesen Mitarbeitertag aus der Planung entfernen?"
+
+#: cal/templates/cal/remove_planning_day.html:16
+msgid "Remove day"
+msgstr "Tag entfernen"
+
+#: cal/utils.py:41 cal/utils.py:93 cal/utils.py:346
+msgid "Available"
+msgstr "Verfügbar"
+
+#: cal/utils.py:41 cal/utils.py:93 cal/utils.py:348
+msgid " (if needed)"
+msgstr " (bei Bedarf)"
+
+#: cal/utils.py:123
+#, python-format
+msgid "Bookings: %(count)s"
+msgstr "Buchungen: %(count)s"
+
+#: cal/utils.py:124
+#, python-format
+msgid "Expected people: %(count)s"
+msgstr "Erwartete Personen: %(count)s"
+
+#: cal/utils.py:175
+#, python-format
+msgid "(requested by %(user)s)"
+msgstr "(angefragt von %(user)s)"
+
+#: cal/utils.py:185
+msgid "(already assigned)"
+msgstr "(bereits zugewiesen)"
+
+#: cal/utils.py:406
+msgid "If needed"
+msgstr "Bei Bedarf"
+
+#: cal/utils.py:558
+#, python-format
+msgid "report: %(date)s"
+msgstr "verschoben: %(date)s"
+
+#: cal/utils.py:559
+msgid "cancelled"
+msgstr "storniert"
+
+#: cal/views.py:217
+msgid "You cannot replace yourself."
+msgstr "Sie können sich nicht selbst vertreten."
+
+#: cal/views.py:219
+msgid "This event is not replaceable."
+msgstr "Dieses Ereignis kann nicht vertreten werden."
+
+#: cal/views.py:223
+msgid "You are not authorized for this task."
+msgstr "Sie sind für diese Aufgabe nicht berechtigt."
+
+#: cal/views.py:232
+msgid ""
+"You are already assigned on this date, so you cannot request another "
+"replacement."
+msgstr "Sie sind an diesem Datum bereits eingeteilt und können daher keine weitere Vertretung anfragen."
+
+#: cal/views.py:253
+msgid "Someone already requested this replacement."
+msgstr "Diese Vertretung wurde bereits angefragt."
+
+#: cal/views.py:280
+msgid "Availability events cannot be removed from planning."
+msgstr "Verfügbarkeitstermine können nicht aus der Planung entfernt werden."
+
+#: cal/views.py:351
+msgid "Valid task and start/end times are required."
+msgstr "Eine gültige Aufgabe sowie gültige Start-/Endzeiten sind erforderlich."
+
+#: hr/access.py:24
+msgid "Reservation"
+msgstr "Reservierung"
+
+#: hr/access.py:24
+msgid "Sees and creates bookings"
+msgstr "Sieht und erstellt Buchungen"
+
+#: hr/access.py:25
+msgid "Formateur"
+msgstr "Trainer"
+
+#: hr/access.py:25
+msgid "Manages authorizations and comments"
+msgstr "Verwaltet Berechtigungen und Kommentare"
+
+#: hr/access.py:26
+msgid "Admin"
+msgstr "Admin"
+
+#: hr/access.py:26
+msgid "HR and setup management"
+msgstr "Personal- und Einrichtungsverwaltung"
+
+#: hr/access.py:130
+msgid "You cannot change your own access level."
+msgstr "Sie können Ihre eigene Zugriffsstufe nicht ändern."
+
+#: hr/access.py:132
+msgid "Superuser access is managed in the admin."
+msgstr "Der Superuser-Zugriff wird in der Administration verwaltet."
+
+#: hr/access.py:137
+msgid "Unknown access flag."
+msgstr "Unbekanntes Zugriffsmerkmal."
+
+#: hr/forms.py:54
+msgid "This username is already in use."
+msgstr "Dieser Benutzername ist bereits vergeben."
+
+#: hr/models.py:43
+msgid "Card identifier (for example, FEC...)."
+msgstr "Karten-ID (z. B. FEC...)."
+
+#: hr/models.py:85
+msgid "The end date cannot be before the hire date."
+msgstr "Das Austrittsdatum kann nicht vor dem Einstellungsdatum liegen."
+
+#: hr/models.py:146
+msgid "Draft"
+msgstr "Entwurf"
+
+#: hr/models.py:147
+msgid "Approved"
+msgstr "Genehmigt"
+
+#: hr/models.py:228
+msgid "The break must be shorter than the work duration."
+msgstr "Die Pause muss kürzer als die Arbeitsdauer sein."
+
+#: hr/models.py:288
+msgid "A paid work entry cannot be approved."
+msgstr "Ein bezahlter Arbeitseintrag kann nicht genehmigt werden."
+
+#: hr/models.py:294
+msgid "A paid work entry cannot be modified."
+msgstr "Ein bezahlter Arbeitseintrag kann nicht geändert werden."
+
+#: hr/models.py:296
+msgid "Only approved work entries can be modified."
+msgstr "Nur genehmigte Arbeitseinträge können geändert werden."
+
+#: hr/models.py:381
+msgid "The payroll period must start on the first day of a month."
+msgstr "Der Abrechnungszeitraum muss am ersten Tag eines Monats beginnen."
+
+#: hr/models.py:389
+msgid "The work entry must belong to the payment employee."
+msgstr "Der Arbeitseintrag muss zum ausgezahlten Mitarbeiter gehören."
+
+#: hr/models.py:396
+msgid "The work entry must belong to the payroll period."
+msgstr "Der Arbeitseintrag muss zum Abrechnungszeitraum gehören."
+
+#: hr/services.py:48
+msgid "This work entry is already paid."
+msgstr "Dieser Arbeitseintrag ist bereits bezahlt."
+
+#: hr/services.py:51
+msgid "Payment amount must be greater than zero."
+msgstr "Der Zahlungsbetrag muss größer als null sein."
+
+#: hr/templates/hr.html:49
+msgid "Working Time Management, you are authenticated."
+msgstr "Arbeitszeitverwaltung, Sie sind angemeldet."
+
+#: hr/templates/hr.html:52
+msgid "Working Time Management, you are not authenticated."
+msgstr "Arbeitszeitverwaltung, Sie sind nicht angemeldet."
+
+#: hr/templates/hr/partials/employee_access.html:1
+msgid "Employee access"
+msgstr "Mitarbeiterzugriff"
+
+#: hr/templates/hr/partials/employee_access.html:5
+#: hr/templates/hr/partials/employee_edit.html:4
+#: hr/templates/hr/partials/employee_list.html:1
+msgid "Employees"
+msgstr "Mitarbeiter"
+
+#: hr/templates/hr/partials/employee_access.html:16
+msgid "Number:"
+msgstr "Nummer:"
+
+#: hr/templates/hr/partials/employee_access.html:18
+msgid "Physical card ID:"
+msgstr "Karten-ID:"
+
+#: hr/templates/hr/partials/employee_access.html:20
+msgid "Hired on:"
+msgstr "Eingestellt am:"
+
+#: hr/templates/hr/partials/employee_access.html:22
+msgid "Status:"
+msgstr "Status:"
+
+#: hr/templates/hr/partials/employee_access.html:33
+#: hr/templates/hr/partials/employee_list.html:13
+msgid "Access"
+msgstr "Zugriff"
+
+#: hr/templates/hr/partials/employee_access.html:36
+msgid ""
+"Access flags are independent and can be combined; none checked is a regular "
+"user (utilisateur)."
+msgstr "Zugriffsmerkmale sind unabhängig und kombinierbar; ohne Auswahl handelt es sich um einen einfachen Benutzer."
+
+#: hr/templates/hr/partials/employee_access.html:52
+#: tasks/templates/authorizations.html:18
+#: tasks/templates/employee_authorizations.html:18
+msgid "Task authorizations"
+msgstr "Aufgabenberechtigungen"
+
+#: hr/templates/hr/partials/employee_access.html:62
+#: tasks/templates/employee_authorizations.html:44
+msgid "No tasks defined."
+msgstr "Keine Aufgaben definiert."
+
+#: hr/templates/hr/partials/employee_access.html:69
+msgid "Back to employees"
+msgstr "Zurück zu den Mitarbeitern"
+
+#: hr/templates/hr/partials/employee_edit.html:1
+msgid "Edit employee"
+msgstr "Mitarbeiter bearbeiten"
+
+#: hr/templates/hr/partials/employee_edit.html:15
+msgid "Account information"
+msgstr "Kontoinformationen"
+
+#: hr/templates/hr/partials/employee_edit.html:25
+msgid "Employment information"
+msgstr "Anstellungsinformationen"
+
+#: hr/templates/hr/partials/employee_edit.html:36
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: hr/templates/hr/partials/employee_list.html:6
+#: tasks/templates/authorizations.html:31 tasks/templates/comments.html:31
+msgid "Employee number"
+msgstr "Mitarbeiternummer"
+
+#: hr/templates/hr/partials/employee_list.html:7
+msgid "Physical card ID"
+msgstr "Karten-ID"
+
+#: hr/templates/hr/partials/employee_list.html:8
+msgid "Hourly rate"
+msgstr "Stundenlohn"
+
+#: hr/templates/hr/partials/employee_list.html:9
+msgid "Hired on"
+msgstr "Eingestellt am"
+
+#: hr/templates/hr/partials/employee_list.html:10
+msgid "Left on"
+msgstr "Ausgetreten am"
+
+#: hr/templates/hr/partials/employee_list.html:11
+#: hr/templates/hr/partials/replacement_requests.html:19
+#: hr/templates/hr/partials/work_day.html:45
+msgid "Status"
+msgstr "Status"
+
+#: hr/templates/hr/partials/employee_list.html:12
+msgid "Information"
+msgstr "Information"
+
+#: hr/templates/hr/partials/employee_list.html:35
+msgid "Manage access"
+msgstr "Zugriff verwalten"
+
+#: hr/templates/hr/partials/employee_list.html:40
+msgid "No employees found."
+msgstr "Keine Mitarbeiter gefunden."
+
+#: hr/templates/hr/partials/employee_payroll.html:3
+#: hr/templates/hr/partials/payroll_summary.html:3
+msgid "Previous"
+msgstr "Zurück"
+
+#: hr/templates/hr/partials/employee_payroll.html:4
+#: hr/templates/hr/partials/employee_payroll_missing.html:2
+msgid "My payroll -"
+msgstr "Meine Abrechnung -"
+
+#: hr/templates/hr/partials/employee_payroll.html:6
+#: hr/templates/hr/partials/payroll_summary.html:6
+msgid "Next"
+msgstr "Weiter"
+
+#: hr/templates/hr/partials/employee_payroll.html:8
+msgid "Current hourly rate:"
+msgstr "Aktueller Stundenlohn:"
+
+#: hr/templates/hr/partials/employee_payroll.html:9
+msgid "Approved worked hours:"
+msgstr "Genehmigte Arbeitsstunden:"
+
+#: hr/templates/hr/partials/employee_payroll.html:12
+msgid "Payment date"
+msgstr "Zahlungsdatum"
+
+#: hr/templates/hr/partials/employee_payroll.html:12
+msgid "Amount"
+msgstr "Betrag"
+
+#: hr/templates/hr/partials/employee_payroll.html:12
+#: hr/templates/hr/partials/work_day.html:45
+msgid "Notes"
+msgstr "Notizen"
+
+#: hr/templates/hr/partials/employee_payroll.html:22
+msgid "No payment received for this month."
+msgstr "Für diesen Monat wurde keine Zahlung empfangen."
+
+#: hr/templates/hr/partials/employee_payroll.html:27
+msgid "Totals"
+msgstr "Summen"
+
+#: hr/templates/hr/partials/employee_payroll.html:32
+msgid "Remaining balance"
+msgstr "Restguthaben"
+
+#: hr/templates/hr/partials/employee_payroll.html:36
+msgid "Due:"
+msgstr "Offen:"
+
+#: hr/templates/hr/partials/employee_payroll_missing.html:5
+msgid "No employee profile is associated with your account."
+msgstr "Mit Ihrem Konto ist kein Mitarbeiterprofil verknüpft."
+
+#: hr/templates/hr/partials/payroll_day.html:3
+msgid "Previous day"
+msgstr "Voriger Tag"
+
+#: hr/templates/hr/partials/payroll_day.html:4
+msgid "Daily payroll -"
+msgstr "Tagesabrechnung -"
+
+#: hr/templates/hr/partials/payroll_day.html:6
+msgid "Next day"
+msgstr "Nächster Tag"
+
+#: hr/templates/hr/partials/payroll_day.html:28
+msgid "Monthly view"
+msgstr "Monatsansicht"
+
+#: hr/templates/hr/partials/payroll_day.html:33
+#: hr/templates/hr/partials/payroll_day.html:43
+#: hr/templates/hr/partials/payroll_summary.html:43
+msgid "Worked hours"
+msgstr "Gearbeitete Stunden"
+
+#: hr/templates/hr/partials/payroll_day.html:37
+#: hr/templates/hr/partials/payroll_day.html:43
+msgid "Wages due"
+msgstr "Fälliger Lohn"
+
+#: hr/templates/hr/partials/payroll_day.html:53
+msgid "No approved work entry for this day."
+msgstr "Kein genehmigter Arbeitseintrag für diesen Tag."
+
+#: hr/templates/hr/partials/payroll_summary.html:4
+msgid "Payroll -"
+msgstr "Abrechnung -"
+
+#: hr/templates/hr/partials/payroll_summary.html:29
+msgid "Already paid"
+msgstr "Bereits bezahlt"
+
+#: hr/templates/hr/partials/payroll_summary.html:33
+msgid "Remaining to pay"
+msgstr "Noch zu zahlen"
+
+#: hr/templates/hr/partials/payroll_summary.html:37
+msgid "Total due"
+msgstr "Insgesamt fällig"
+
+#: hr/templates/hr/partials/payroll_summary.html:43
+msgid "Due"
+msgstr "Fällig"
+
+#: hr/templates/hr/partials/payroll_summary.html:43
+#: hr/templates/hr/partials/payroll_summary.html:56
+#: hr/templates/hr/partials/work_day.html:60
+#: hr/templates/hr/partials/work_day.html:67
+msgid "Paid"
+msgstr "Bezahlt"
+
+#: hr/templates/hr/partials/payroll_summary.html:67
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: hr/templates/hr/partials/payroll_summary.html:71
+msgid "Details"
+msgstr "Details"
+
+#: hr/templates/hr/partials/payroll_summary.html:76
+msgid "No approved work entry for this month."
+msgstr "Kein genehmigter Arbeitseintrag für diesen Monat."
+
+#: hr/templates/hr/partials/payroll_summary.html:86
+msgid "Balance"
+msgstr "Saldo"
+
+#: hr/templates/hr/partials/replacement_requests.html:1
+msgid "Replacement requests"
+msgstr "Vertretungsanfragen"
+
+#: hr/templates/hr/partials/replacement_requests.html:2
+msgid ""
+"Users requesting to take over another user's replaceable slot. Validating "
+"applies the replacement; refusing frees the slot again."
+msgstr "Benutzer, die einen vertretbaren Termin eines anderen Benutzers übernehmen möchten. Die Genehmigung wendet die Vertretung an; die Ablehnung gibt den Termin wieder frei."
+
+#: hr/templates/hr/partials/replacement_requests.html:6
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: hr/templates/hr/partials/replacement_requests.html:8
+msgid "All"
+msgstr "Alle"
+
+#: hr/templates/hr/partials/replacement_requests.html:14
+msgid "Requested"
+msgstr "Angefragt"
+
+#: hr/templates/hr/partials/replacement_requests.html:17
+msgid "Current owner"
+msgstr "Aktueller Inhaber"
+
+#: hr/templates/hr/partials/replacement_requests.html:18
+msgid "Replacement"
+msgstr "Vertretung"
+
+#: hr/templates/hr/partials/replacement_requests.html:20
+msgid "Reviewed by"
+msgstr "Geprüft von"
+
+#: hr/templates/hr/partials/replacement_requests.html:39
+msgid "Validate"
+msgstr "Genehmigen"
+
+#: hr/templates/hr/partials/replacement_requests.html:44
+msgid "Refuse"
+msgstr "Ablehnen"
+
+#: hr/templates/hr/partials/replacement_requests.html:52
+msgid "No replacement requests."
+msgstr "Keine Vertretungsanfragen."
+
+#: hr/templates/hr/partials/work_calendar.html:4
+msgid "Previous week"
+msgstr "Vorige Woche"
+
+#: hr/templates/hr/partials/work_calendar.html:5
+#: hr/templates/hr/partials/work_calendar.html:11
+msgid "My working time -"
+msgstr "Meine Arbeitszeit -"
+
+#: hr/templates/hr/partials/work_calendar.html:7
+msgid "Next week"
+msgstr "Nächste Woche"
+
+#: hr/templates/hr/partials/work_calendar.html:10
+msgid "Previous month"
+msgstr "Voriger Monat"
+
+#: hr/templates/hr/partials/work_calendar.html:13
+msgid "Next month"
+msgstr "Nächster Monat"
+
+#: hr/templates/hr/partials/work_calendar.html:40
+#: hr/templates/hr/partials/work_calendar.html:51
+msgid "Month view"
+msgstr "Monatsansicht"
+
+#: hr/templates/hr/partials/work_calendar.html:43
+#: hr/templates/hr/partials/work_calendar.html:54
+msgid "Week view"
+msgstr "Wochenansicht"
+
+#: hr/templates/hr/partials/work_calendar.html:61
+msgid "Monday"
+msgstr "Montag"
+
+#: hr/templates/hr/partials/work_calendar.html:61
+msgid "Tuesday"
+msgstr "Dienstag"
+
+#: hr/templates/hr/partials/work_calendar.html:61
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+#: hr/templates/hr/partials/work_calendar.html:62
+msgid "Thursday"
+msgstr "Donnerstag"
+
+#: hr/templates/hr/partials/work_calendar.html:62
+msgid "Friday"
+msgstr "Freitag"
+
+#: hr/templates/hr/partials/work_calendar.html:62
+msgid "Saturday"
+msgstr "Samstag"
+
+#: hr/templates/hr/partials/work_calendar.html:62
+msgid "Sunday"
+msgstr "Sonntag"
+
+#: hr/templates/hr/partials/work_calendar.html:80
+msgid "No entry"
+msgstr "Kein Eintrag"
+
+#: hr/templates/hr/partials/work_day.html:2
+msgid "My work entries"
+msgstr "Meine Arbeitseinträge"
+
+#: hr/templates/hr/partials/work_day.html:2
+msgid "Work entries"
+msgstr "Arbeitseinträge"
+
+#: hr/templates/hr/partials/work_day.html:2
+msgid "for"
+msgstr "für"
+
+#: hr/templates/hr/partials/work_day.html:5
+msgid "Back to calendar"
+msgstr "Zurück zum Kalender"
+
+#: hr/templates/hr/partials/work_day.html:36
+msgid "Add work entry"
+msgstr "Arbeitseintrag hinzufügen"
+
+#: hr/templates/hr/partials/work_day.html:38
+msgid "Add entry"
+msgstr "Eintrag hinzufügen"
+
+#: hr/templates/hr/partials/work_day.html:44
+msgid "Start"
+msgstr "Beginn"
+
+#: hr/templates/hr/partials/work_day.html:44
+msgid "End"
+msgstr "Ende"
+
+#: hr/templates/hr/partials/work_day.html:44
+msgid "Break"
+msgstr "Pause"
+
+#: hr/templates/hr/partials/work_day.html:45
+msgid "Payment"
+msgstr "Zahlung"
+
+#: hr/templates/hr/partials/work_day.html:61
+msgid "Not paid"
+msgstr "Nicht bezahlt"
+
+#: hr/templates/hr/partials/work_day.html:80
+msgid "Approve"
+msgstr "Genehmigen"
+
+#: hr/templates/hr/partials/work_day.html:82
+msgid "Modify"
+msgstr "Ändern"
+
+#: hr/templates/hr/partials/work_day.html:85
+msgid "Remove this work entry?"
+msgstr "Diesen Arbeitseintrag entfernen?"
+
+#: hr/templates/hr/partials/work_day.html:85
+msgid "Remove"
+msgstr "Entfernen"
+
+#: hr/templates/hr/partials/work_day.html:93
+msgid "No work entry for this day."
+msgstr "Kein Arbeitseintrag für diesen Tag."
+
+#: hr/views.py:565
+msgid "A paid work entry cannot be modified or approved."
+msgstr "Ein bezahlter Arbeitseintrag kann nicht geändert oder genehmigt werden."
+
+#: hr/views.py:583
+msgid "Approved work entries cannot be changed. Use Modify first."
+msgstr "Genehmigte Arbeitseinträge können nicht geändert werden. Verwenden Sie zuerst „Ändern“."
+
+#: hr/views.py:636
+msgid "Unsupported work entry action."
+msgstr "Nicht unterstützte Arbeitseintragsaktion."
+
+#: hr/views.py:685
+msgid "Employees cannot approve work entries."
+msgstr "Mitarbeiter können Arbeitseinträge nicht genehmigen."
+
+#: hr/views.py:727
+msgid "Replacement validated."
+msgstr "Vertretung genehmigt."
+
+#: hr/views.py:730
+msgid "Replacement request refused."
+msgstr "Vertretungsanfrage abgelehnt."
+
+#: hr/views.py:732
+msgid "Unknown action."
+msgstr "Unbekannte Aktion."
+
+#: tasks/models.py:11
+msgid ""
+"Count employees authorized for this task in its role group whenever they are "
+"assigned another task."
+msgstr "Mitarbeiter, die für diese Aufgabe in ihrer Rollengruppe berechtigt sind, jederzeit mitzählen, wenn sie einer anderen Aufgabe zugeteilt sind."
+
+#: tasks/templates/addTask.html:19
+msgid "Add task"
+msgstr "Aufgabe hinzufügen"
+
+#: tasks/templates/authorizations.html:22 tasks/templates/comments.html:22
+msgid "Search an employee..."
+msgstr "Mitarbeiter suchen..."
+
+#: tasks/templates/authorizations.html:22 tasks/templates/comments.html:22
+msgid "Search an employee"
+msgstr "Mitarbeiter suchen"
+
+#: tasks/templates/authorizations.html:23 tasks/templates/comments.html:23
+msgid "Search"
+msgstr "Suchen"
+
+#: tasks/templates/authorizations.html:32
+msgid "Authorized tasks"
+msgstr "Berechtigte Aufgaben"
+
+#: tasks/templates/authorizations.html:43
+#, python-format
+msgid "%(counter)s task"
+msgid_plural "%(counter)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: tasks/templates/authorizations.html:48 tasks/templates/comments.html:48
+#, python-format
+msgid "No employee matches \"%(query)s\"."
+msgstr "Kein Mitarbeiter entspricht „%(query)s“."
+
+#: tasks/templates/commentTypes.html:20
+msgid "Add comment type"
+msgstr "Kommentartyp hinzufügen"
+
+#: tasks/templates/comments.html:43
+#, python-format
+msgid "%(counter)s comment"
+msgid_plural "%(counter)s comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: tasks/templates/comments.html:53
+msgid "Add comment"
+msgstr "Kommentar hinzufügen"
+
+#: tasks/templates/employee_authorizations.html:22 templates/menu.html:24
+msgid "Authorizations"
+msgstr "Berechtigungen"
+
+#: tasks/templates/employee_authorizations.html:48
+#: tasks/templates/employee_comments.html:63
+msgid "Back"
+msgstr "Zurück"
+
+#: tasks/templates/employee_comments.html:38
+msgid "Comment"
+msgstr "Kommentar"
+
+#: tasks/templates/employee_comments.html:39
+msgid "Author"
+msgstr "Autor"
+
+#: tasks/templates/employee_comments.html:54
+msgid "No comments yet."
+msgstr "Noch keine Kommentare."
+
+#: tasks/templates/employee_comments.html:61
+#, python-format
+msgid "Add a comment for %(employee_user)s"
+msgstr "Kommentar für %(employee_user)s hinzufügen"
+
+#: tasks/templates/tasks.html:19
+msgid "Add Task"
+msgstr "Aufgabe hinzufügen"
+
+#: tasks/templates/tasks.html:24
+msgid "Counts independently"
+msgstr "Zählt unabhängig"
+
+#: tasks/templates/tasks.html:37
+msgid "No tasks configured."
+msgstr "Keine Aufgaben konfiguriert."
+
+#: templates/403.html:9 templates/403.html:19
+msgid "Permission denied"
+msgstr "Zugriff verweigert"
+
+#: templates/403.html:23
+msgid ""
+"If you believe you should have access to this page, contact an administrator."
+msgstr "Wenn Sie glauben, dass Sie auf diese Seite zugreifen dürfen sollten, kontaktieren Sie einen Administrator."
+
+#: templates/403.html:24
+msgid "Back to home"
+msgstr "Zur Startseite"
+
+#: templates/menu.html:7
+msgid "Calendar"
+msgstr "Kalender"
+
+#: templates/menu.html:10
+msgid "personal calendar"
+msgstr "persönlicher Kalender"
+
+#: templates/menu.html:11
+msgid "global calendar"
+msgstr "globaler Kalender"
+
+#: templates/menu.html:12
+msgid "replacements"
+msgstr "Vertretungen"
+
+#: templates/menu.html:14
+msgid "planning"
+msgstr "Planung"
+
+#: templates/menu.html:17
+msgid "bookings"
+msgstr "Buchungen"
+
+#: templates/menu.html:27
+msgid "authorizations"
+msgstr "Berechtigungen"
+
+#: templates/menu.html:28
+msgid "comments"
+msgstr "Kommentare"
+
+#: templates/menu.html:35
+msgid "HR"
+msgstr "Personal"
+
+#: templates/menu.html:38
+msgid "employees"
+msgstr "Mitarbeiter"
+
+#: templates/menu.html:39
+msgid "time entry"
+msgstr "Zeiterfassung"
+
+#: templates/menu.html:40
+msgid "salary entry"
+msgstr "Lohnerfassung"
+
+#: templates/menu.html:41
+msgid "replacement requests"
+msgstr "Vertretungsanfragen"
+
+#: templates/menu.html:46
+msgid "Setup"
+msgstr "Einrichtung"
+
+#: templates/menu.html:49
+msgid "users"
+msgstr "Benutzer"
+
+#: templates/menu.html:50
+msgid "tasks"
+msgstr "Aufgaben"
+
+#: templates/menu.html:51
+msgid "comment type"
+msgstr "Kommentartyp"
+
+#: templates/menu.html:52
+msgid "booking type"
+msgstr "Buchungstyp"
+
+#: templates/menu.html:58
+msgid "My working time"
+msgstr "Meine Arbeitszeit"
+
+#: templates/menu.html:59
+msgid "My payroll"
+msgstr "Meine Abrechnung"
+
+#: templates/menu.html:63 templates/registration/password_change_form.html:6
+#: templates/registration/password_change_form.html:16
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: templates/menu.html:68
+msgid "Log Out"
+msgstr "Abmelden"
+
+#: templates/registration/login.html:7
+msgid "Signin"
+msgstr "Anmeldung"
+
+#: templates/registration/login.html:17
+#: templates/registration/password_reset_complete.html:14
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: templates/registration/login.html:18
+msgid "Forgot your password?"
+msgstr "Passwort vergessen?"
+
+#: templates/registration/password_change_done.html:6
+#: templates/registration/password_change_done.html:12
+msgid "Password changed"
+msgstr "Passwort geändert"
+
+#: templates/registration/password_change_done.html:13
+msgid "Your password has been changed successfully."
+msgstr "Ihr Passwort wurde erfolgreich geändert."
+
+#: templates/registration/password_change_done.html:14
+msgid "Continue"
+msgstr "Fortfahren"
+
+#: templates/registration/password_change_form.html:12
+msgid "Change your password"
+msgstr "Ändern Sie Ihr Passwort"
+
+#: templates/registration/password_reset_complete.html:6
+#: templates/registration/password_reset_complete.html:12
+msgid "Password reset complete"
+msgstr "Passwort zurücksetzen abgeschlossen"
+
+#: templates/registration/password_reset_complete.html:13
+msgid "Your password has been set. You can now sign in with your new password."
+msgstr "Ihr Passwort wurde festgelegt. Sie können sich jetzt mit Ihrem neuen Passwort anmelden."
+
+#: templates/registration/password_reset_confirm.html:6
+#: templates/registration/password_reset_confirm.html:13
+msgid "Choose a new password"
+msgstr "Neues Passwort wählen"
+
+#: templates/registration/password_reset_confirm.html:17
+#: templates/registration/password_reset_form.html:6
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
+
+#: templates/registration/password_reset_confirm.html:20
+msgid "Reset link expired"
+msgstr "Link abgelaufen"
+
+#: templates/registration/password_reset_confirm.html:21
+msgid ""
+"This password reset link is invalid or has already been used. Request a new "
+"one to continue."
+msgstr "Dieser Link zum Zurücksetzen ist ungültig oder wurde bereits verwendet. Fordern Sie einen neuen an, um fortzufahren."
+
+#: templates/registration/password_reset_confirm.html:22
+msgid "Request another reset link"
+msgstr "Neuen Link anfordern"
+
+#: templates/registration/password_reset_done.html:6
+msgid "Password reset email sent"
+msgstr "E-Mail zum Zurücksetzen gesendet"
+
+#: templates/registration/password_reset_done.html:12
+msgid "Check your email"
+msgstr "Prüfen Sie Ihre E-Mails"
+
+#: templates/registration/password_reset_done.html:13
+msgid ""
+"If an active account uses that email address, we’ve sent instructions to "
+"reset its password."
+msgstr "Wenn ein aktives Konto diese E-Mail-Adresse verwendet, haben wir "
+"Anweisungen zum Zurücksetzen des Passworts gesendet."
+
+#: templates/registration/password_reset_done.html:14
+msgid "Back to sign in"
+msgstr "Zurück zur Anmeldung"
+
+#: templates/registration/password_reset_email.html:1
+#, python-format
+msgid "Hello %(username)s,"
+msgstr "Hallo %(username)s,"
+
+#: templates/registration/password_reset_email.html:1
+msgid "Hello,"
+msgstr "Hallo,"
+
+#: templates/registration/password_reset_email.html:3
+msgid ""
+"We received a request to reset the password for your account. Use the link "
+"below to choose a new password:"
+msgstr "Wir haben eine Anfrage zum Zurücksetzen des Passworts Ihres Kontos erhalten. Verwenden Sie den unten stehenden Link, um ein neues Passwort zu wählen:"
+
+#: templates/registration/password_reset_email.html:7
+msgid ""
+"If you did not request this, you can ignore this email. Your password will "
+"not change."
+msgstr "Wenn Sie dies nicht angefragt haben, können Sie diese E-Mail ignorieren. Ihr Passwort ändert sich nicht."
+
+#: templates/registration/password_reset_form.html:12
+msgid "Reset your password"
+msgstr "Setzen Sie Ihr Passwort zurück"
+
+#: templates/registration/password_reset_form.html:13
+msgid "Enter your account email address and we’ll send you a reset link."
+msgstr "Geben Sie die E-Mail-Adresse Ihres Kontos ein und wir senden Ihnen einen Reset-Link."
+
+#: templates/registration/password_reset_form.html:17
+msgid "Send reset link"
+msgstr "Reset-Link senden"
+
+#: templates/registration/password_reset_subject.txt:1
+msgid "Reset your Easy-planif password"
+msgstr "Setzen Sie Ihr Easy-planif-Passwort zurück"

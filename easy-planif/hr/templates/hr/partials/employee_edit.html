@@ -1,7 +1,7 @@
-<h1 class="my-4">Edit employee</h1>
+{% load i18n %}<h1 class="my-4">{% trans "Edit employee" %}</h1>
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'hr:employee_list' %}">Employees</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'hr:employee_list' %}">{% trans "Employees" %}</a></li>
     <li class="breadcrumb-item active" aria-current="page">{{ employee }}</li>
   </ol>
 </nav>
@@ -12,7 +12,7 @@
       {{ employee_form.non_field_errors }}
     </div>
   {% endif %}
-  <h2 class="h5">Account information</h2>
+  <h2 class="h5">{% trans "Account information" %}</h2>
   {% for field in employee_form %}
     {% if field.name == "username" or field.name == "first_name" or field.name == "last_name" or field.name == "email" %}
       <div class="mb-3">
@@ -22,7 +22,7 @@
       </div>
     {% endif %}
   {% endfor %}
-  <h2 class="h5 mt-3">Employment information</h2>
+  <h2 class="h5 mt-3">{% trans "Employment information" %}</h2>
   {% for field in employee_form %}
     {% if field.name != "username" and field.name != "first_name" and field.name != "last_name" and field.name != "email" %}
       <div class="mb-3">
@@ -33,7 +33,7 @@
     {% endif %}
   {% endfor %}
   <div>
-    <button class="btn btn-primary" type="submit">Save changes</button>
-    <a class="btn btn-outline-secondary" href="{% url 'hr:employee_list' %}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{% trans "Save changes" %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'hr:employee_list' %}">{% trans "Cancel" %}</a>
   </div>
 </form>

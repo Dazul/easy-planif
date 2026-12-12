@@ -90,7 +90,11 @@ class UsersViewTest(TestCase):
 
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
-        reset_url = mail.outbox[0].body.splitlines()[5]
+        import re
+        reset_url = next(
+            line for line in mail.outbox[0].body.splitlines()
+            if re.match(r"^https?://", line.strip())
+        )
         response = self.client.get(reset_url, follow=True)
         self.assertEqual(response.status_code, 200)
         reset_url = response.request["PATH_INFO"]

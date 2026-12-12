@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,11 +15,11 @@
   <div class="container">
   {% if user.is_authenticated %}
   {% include "menu.html" %}
-  <h1 class="my-4">Task authorizations</h1>
+  <h1 class="my-4">{% trans "Task authorizations" %}</h1>
 
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{% url 'tasks:authorizations' %}">Authorizations</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'tasks:authorizations' %}">{% trans "Authorizations" %}</a></li>
       <li class="breadcrumb-item active" aria-current="page">{{ employee.user }}</li>
     </ol>
   </nav>
@@ -41,11 +41,11 @@
                 <label class="form-check-label" for="task-{{ task.pk }}">{{ task }}</label>
               </div>
             {% empty %}
-              <p class="text-muted mb-0">No tasks defined.</p>
+              <p class="text-muted mb-0">{% trans "No tasks defined." %}</p>
             {% endfor %}
-            <button type="submit" class="btn btn-primary mt-3">Save</button>
+            <button type="submit" class="btn btn-primary mt-3">{% trans "Save" %}</button>
             <a class="btn btn-outline-secondary mt-3"
-               href="{% url 'tasks:authorizations' %}">Back</a>
+               href="{% url 'tasks:authorizations' %}">{% trans "Back" %}</a>
           </form>
         </div>
       </div>

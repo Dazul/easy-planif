@@ -740,8 +740,8 @@ class PlanningRenderingTest(TestCase):
         self.assertNotContains(response, 'name="user"')
         self.assertNotContains(response, 'name="event_date"')
         self.assertNotContains(response, 'name="is_if_needed"')
-        self.assertContains(response, "Supprimer")
-        self.assertContains(response, "Sauvegarder")
+        self.assertContains(response, "Delete")
+        self.assertContains(response, "Save")
         self.assertNotContains(response, "Remove day")
         self.assertNotContains(response, "quick-assign")
 

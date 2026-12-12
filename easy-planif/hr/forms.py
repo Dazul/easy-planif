@@ -1,5 +1,6 @@
 from django import forms
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import CustomUser
 
@@ -35,7 +36,7 @@ class EmployeeUpdateForm(forms.ModelForm):
         user = self.instance.user
         for field in ("username", "first_name", "last_name", "email"):
             self.fields[field].initial = getattr(user, field)
-        self.fields["is_active"].label = "Active employee"
+        self.fields["is_active"].label = _("Active employee")
         for field in self.fields.values():
             field.widget.attrs["class"] = (
                 "form-check-input"
@@ -50,7 +51,7 @@ class EmployeeUpdateForm(forms.ModelForm):
             .exclude(pk=self.instance.user_id)
             .exists()
         ):
-            raise forms.ValidationError("This username is already in use.")
+            raise forms.ValidationError(_("This username is already in use."))
         return username
 
     @transaction.atomic

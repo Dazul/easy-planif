@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('hr', '0007_employee_profile_per_user'),
+        ('hr', '0008_alter_workentry_status'),
     ]
 
     operations = [

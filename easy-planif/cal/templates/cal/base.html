@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -23,7 +23,7 @@
           if(xhr.status === 201) {
             location.reload();
           } else {
-            alert("Event was not created!");
+            alert("{% trans 'Event was not created!' %}");
           }
         };
         xhr.send(body);

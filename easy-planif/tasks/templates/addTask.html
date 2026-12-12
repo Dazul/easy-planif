@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <div class="clearfix">
-  <h1 class="my-4">{{ page_title|default:"Add task" }}</h1>
+  <h1 class="my-4">{% if page_title %}{{ page_title }}{% else %}{% trans "Add task" %}{% endif %}</h1>
   <form action="{{ form_action|default:'/addTask' }}" method="post">
     {% csrf_token %}
     {% bootstrap_form form %}

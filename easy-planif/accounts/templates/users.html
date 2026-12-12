@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -21,7 +21,7 @@
     {% endfor %}
   {% endif %}
   <div class="clearfix">
-  <h2 class="my-4">Users</h2>
+  <h2 class="my-4">{% trans "Users" %}</h2>
   <ul class="list-group">
     {% for listed_user in users %}
       <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -29,21 +29,21 @@
         {% if listed_user.email %}
           <form method="post" action="{% url 'user_password_reset' user_id=listed_user.pk %}">
             {% csrf_token %}
-            <button class="btn btn-sm btn-outline-primary" type="submit">Send password reset</button>
+            <button class="btn btn-sm btn-outline-primary" type="submit">{% trans "Send password reset" %}</button>
           </form>
         {% else %}
-          <span class="text-muted">No email address</span>
+          <span class="text-muted">{% trans "No email address" %}</span>
         {% endif %}
       </li>
     {% empty %}
-      <li class="list-group-item">No users.</li>
+      <li class="list-group-item">{% trans "No users." %}</li>
     {% endfor %}
   </ul>
-  <h2 class="my-4">Create user and employee</h2>
+  <h2 class="my-4">{% trans "Create user and employee" %}</h2>
   <form method="post">
     {% csrf_token %}
     {{ user_creation_form.as_p }}
-    <button class="btn btn-primary" type="submit">Create user and employee</button>
+    <button class="btn btn-primary" type="submit">{% trans "Create user and employee" %}</button>
   </form>
   </div>
   {% endif %}
