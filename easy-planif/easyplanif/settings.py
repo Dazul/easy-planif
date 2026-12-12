@@ -127,6 +127,7 @@ LANGUAGE_CODE = 'en-us'
 LANGUAGES = [
     ('en', 'English'),
     ('fr', 'French'),
+    ('de', 'German'),
 ]
 
 LOCALE_PATHS = [BASE_DIR / 'locale']
