@@ -11,10 +11,15 @@ class EmployeeUpdateForm(forms.ModelForm):
     username = forms.CharField(
         max_length=150,
         validators=CustomUser._meta.get_field("username").validators,
+        label=_("Username"),
     )
-    first_name = forms.CharField(max_length=150, required=False)
-    last_name = forms.CharField(max_length=150, required=False)
-    email = forms.EmailField(required=False)
+    first_name = forms.CharField(
+        max_length=150, required=False, label=_("First name")
+    )
+    last_name = forms.CharField(
+        max_length=150, required=False, label=_("Last name")
+    )
+    email = forms.EmailField(required=False, label=_("Email address"))
 
     class Meta:
         model = Employee
@@ -26,6 +31,13 @@ class EmployeeUpdateForm(forms.ModelForm):
             "left_on",
             "is_active",
         ]
+        labels = {
+            "employee_number": _("Employee number"),
+            "physical_card_id": _("Physical card ID"),
+            "hourly_rate": _("Hourly rate"),
+            "hired_on": _("Hired on"),
+            "left_on": _("Left on"),
+        }
         widgets = {
             "hired_on": forms.DateInput(attrs={"type": "date"}),
             "left_on": forms.DateInput(attrs={"type": "date"}),
@@ -70,6 +82,12 @@ class WorkEntryForm(forms.ModelForm):
     class Meta:
         model = WorkEntry
         fields = ["start_time", "end_time", "break_minutes", "notes"]
+        labels = {
+            "start_time": _("Start time"),
+            "end_time": _("End time"),
+            "break_minutes": _("Break minutes"),
+            "notes": _("Notes"),
+        }
         widgets = {
             "start_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
             "end_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
@@ -81,11 +99,19 @@ class WorkEntryCreateForm(forms.ModelForm):
         required=False,
         min_value=0,
         initial=30,
+        label=_("Break minutes"),
     )
 
     class Meta:
         model = WorkEntry
         fields = ["employee", "start_time", "end_time", "break_minutes", "notes"]
+        labels = {
+            "employee": _("Employee"),
+            "start_time": _("Start time"),
+            "end_time": _("End time"),
+            "break_minutes": _("Break minutes"),
+            "notes": _("Notes"),
+        }
         widgets = {
             "start_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
             "end_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),

@@ -3,11 +3,13 @@ from datetime import date, datetime, time, timezone
 from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.translation import override
 
 from accounts.models import CustomUser
 from tasks.models import Tasks, Authorizations
 
 from .models import Event, Booking, BookingType, ReplacementRequest
+from .utils import BookingsCalendar, Calendar
 
 
 from .models import Event, Booking, BookingType, ReplacementRequest
@@ -1056,6 +1058,18 @@ class CalendarViewTest(TestCase):
         self.user = CustomUser.objects.create_user(
             username="u1", password="secret"
         )
+
+    def test_personal_and_booking_month_names_follow_language(self):
+        with override("fr"):
+            personal_header = Calendar(self.user, 2026, 12).formatmonthname(
+                2026, 12
+            )
+            booking_header = BookingsCalendar(2026, 12).formatmonthname(
+                2026, 12
+            )
+
+        self.assertIn("décembre 2026", personal_header)
+        self.assertIn("décembre 2026", booking_header)
 
     def test_anonymous_redirected_to_login(self):
         response = self.client.get(reverse("cal:calendar"))

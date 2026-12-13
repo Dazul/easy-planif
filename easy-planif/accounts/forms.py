@@ -45,14 +45,24 @@ class CustomUserChangeForm(UserChangeForm):
 
 
 class UserEmployeeCreationForm(UserCreationForm):
-    employee_number = forms.CharField(max_length=30)
-    hourly_rate = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
+    employee_number = forms.CharField(
+        max_length=30,
+        label=_("Employee number"),
+    )
+    hourly_rate = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=0,
+        label=_("Hourly rate"),
+    )
     hired_on = forms.DateField(
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        label=_("Hired on"),
     )
     left_on = forms.DateField(
         required=False,
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        label=_("Left on"),
     )
     is_active = forms.BooleanField(required=False, initial=True, label=_("Active employee"))
 

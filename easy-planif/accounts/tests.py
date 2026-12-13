@@ -125,6 +125,7 @@ class UsersViewTest(TestCase):
 from datetime import date
 
 from django.test import TestCase
+from django.utils.translation import override
 
 from hr.models import Employee
 
@@ -138,6 +139,16 @@ class UserEmployeeCreationViewTest(TestCase):
             password="password",
             is_staff=True,
         )
+
+    def test_employee_fields_use_french_labels(self):
+        from .forms import UserEmployeeCreationForm
+
+        with override("fr"):
+            form = UserEmployeeCreationForm()
+            self.assertEqual(form["employee_number"].label, "Numéro d'employé")
+            self.assertEqual(form["hourly_rate"].label, "Taux horaire")
+            self.assertEqual(form["hired_on"].label, "Embauché(e) le")
+            self.assertEqual(form["left_on"].label, "Parti(e) le")
 
     def test_staff_can_create_user_and_employee_together(self):
         self.client.force_login(self.staff)

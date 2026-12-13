@@ -1,10 +1,11 @@
 from calendar import HTMLCalendar
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from django.db.models import Count, F, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.html import escape, format_html
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from tasks.models import Tasks, Authorizations
 from accounts.models import CustomUser
@@ -27,6 +28,15 @@ class Calendar(HTMLCalendar):
         self.month = month
         self.current_user = current_user
         super().__init__()
+
+    def formatmonthname(self, year, month, withyear=True):
+        month_name = date_format(date(year, month, 1), "F")
+        if withyear:
+            month_name = f"{month_name} {year}"
+        return format_html(
+            '<tr><th colspan="7" class="month">{}</th></tr>',
+            month_name,
+        )
 
     # formats a day as a td
     # filter events by day
@@ -535,6 +545,15 @@ class BookingsCalendar(HTMLCalendar):
         self.year = year
         self.month = month
         super().__init__()
+
+    def formatmonthname(self, year, month, withyear=True):
+        month_name = date_format(date(year, month, 1), "F")
+        if withyear:
+            month_name = f"{month_name} {year}"
+        return format_html(
+            '<tr><th colspan="7" class="month">{}</th></tr>',
+            month_name,
+        )
 
     # formats a day as a td
     # filter bookings by day
