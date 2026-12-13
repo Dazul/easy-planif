@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from hr.models import Employee
-from .models import CustomUser
+from .models import CustomUser, SiteSettings
 
 
 class StaffPasswordResetForm(PasswordResetForm):
@@ -130,3 +130,37 @@ class UserEmployeeCreationForm(UserCreationForm):
                     _("The user or employee could not be created.")
                 ) from error
         return user
+
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ("logo",)
+        widgets = {
+            "logo": forms.ClearableFileInput(attrs={"class": "form-control"}),
+        }
+
+    def clean_logo(self):
+        logo = self.cleaned_data.get("logo")
+        if not logo or getattr(logo, "_committed", False):
+            return logo
+        if logo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError(_("The logo must be 2 MB or smaller."))
+        if logo.image.format not in {"PNG", "JPEG", "GIF", "WEBP"}:
+            raise forms.ValidationError(
+                _("Use a PNG, JPEG, GIF, or WebP image for the logo.")
+            )
+        if logo.image.width > 4096 or logo.image.height > 4096:
+            raise forms.ValidationError(
+                _("The logo dimensions must not exceed 4096 by 4096 pixels.")
+            )
+        return logo
+
+
+class ThemePreferenceForm(forms.Form):
+    theme = forms.ChoiceField(choices=CustomUser.THEME_CHOICES)
+    next = forms.CharField(
+        required=False,
+        max_length=2048,
+        widget=forms.HiddenInput,
+    )

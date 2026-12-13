@@ -5,13 +5,20 @@ from django.contrib import messages
 from django.utils.translation import gettext as _
 from django.contrib.auth import views as auth_views
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.views import PasswordChangeView
-from django.urls import reverse_lazy
+from django.http import HttpResponseBadRequest
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic.base import TemplateView
-from .forms import StaffPasswordResetForm, UserEmployeeCreationForm
-from .models import CustomUser
+from .forms import (
+    SiteSettingsForm,
+    StaffPasswordResetForm,
+    ThemePreferenceForm,
+    UserEmployeeCreationForm,
+)
+from .models import CustomUser, SiteSettings
 # Create your views here.
 
 
@@ -114,3 +121,61 @@ class StaffSendPasswordResetView(View):
                     _("A password reset email cannot be sent to %(username)s.") % {"username": user.username},
                 )
         return redirect("users")
+
+
+class AdminOptionsView(View):
+    @method_decorator(login_required)
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied(_("Staff members only."))
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request):
+        site_settings = SiteSettings.get_solo()
+        return self.render_form(SiteSettingsForm(instance=site_settings))
+
+    def post(self, request):
+        site_settings = SiteSettings.get_solo()
+        form = SiteSettingsForm(
+            request.POST,
+            request.FILES,
+            instance=site_settings,
+        )
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Site settings have been updated."))
+            return redirect("admin_options")
+        return self.render_form(form, status=400)
+
+    def render_form(self, form, status=200):
+        return render(
+            self.request,
+            "accounts/admin_options.html",
+            {"form": form, "site_settings": form.instance},
+            status=status,
+        )
+
+
+class ThemePreferenceView(View):
+    http_method_names = ["post", "options"]
+
+    @method_decorator(login_required)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request):
+        form = ThemePreferenceForm(request.POST)
+        if not form.is_valid():
+            return HttpResponseBadRequest(_("Invalid theme preference."))
+
+        request.user.theme_preference = form.cleaned_data["theme"]
+        request.user.save(update_fields=["theme_preference"])
+
+        next_url = form.cleaned_data["next"]
+        if not url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            next_url = reverse("home")
+        return redirect(next_url)

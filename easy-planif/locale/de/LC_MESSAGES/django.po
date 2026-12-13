@@ -1513,6 +1513,63 @@ msgstr ""
 msgid "Send reset link"
 msgstr "Reset-Link senden"
 
+msgid "Switch to light mode"
+msgstr "Hellen Modus aktivieren"
+
+msgid "Switch to dark mode"
+msgstr "Dunklen Modus aktivieren"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Theme preference"
+msgstr "Design-Einstellung"
+
+msgid "The logo must be 2 MB or smaller."
+msgstr "Das Logo darf höchstens 2 MB groß sein."
+
+msgid "The logo dimensions must not exceed 4096 by 4096 pixels."
+msgstr "Das Logo darf höchstens 4096 × 4096 Pixel groß sein."
+
+msgid "Use a PNG, JPEG, GIF, or WebP image for the logo."
+msgstr "Verwenden Sie ein PNG-, JPEG-, GIF- oder WebP-Bild für das Logo."
+
+msgid "Invalid theme preference."
+msgstr "Ungültige Design-Einstellung."
+
+msgid "Site settings have been updated."
+msgstr "Die Website-Einstellungen wurden aktualisiert."
+
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+msgid "Admin options"
+msgstr "Admin-Optionen"
+
+msgid "Light mode"
+msgstr "Heller Modus"
+
+msgid "Dark mode"
+msgstr "Dunkler Modus"
+
+msgid "Administration"
+msgstr "Verwaltung"
+
+msgid "Manage the branding shown across Easy-planif."
+msgstr "Verwalten Sie das Erscheinungsbild von Easy-planif."
+
+msgid "Site logo"
+msgstr "Website-Logo"
+
+msgid "Upload a PNG, JPEG, GIF, or WebP image up to 2 MB. The logo is shared by all employees."
+msgstr "Laden Sie ein PNG-, JPEG-, GIF- oder WebP-Bild mit bis zu 2 MB hoch. Das Logo wird allen Mitarbeitenden angezeigt."
+
+msgid "Current site logo"
+msgstr "Aktuelles Website-Logo"
+
 #: .\templates\registration\password_reset_subject.txt:1
 msgid "Reset your Easy-planif password"
 msgstr "Setzen Sie Ihr Easy-planif-Passwort zurück"

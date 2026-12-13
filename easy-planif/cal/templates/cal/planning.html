@@ -76,7 +76,7 @@
 </form>
 <div class="clearfix">
     <nav class="navbar d-flex flex-wrap justify-content-between gap-3">
-        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ prev_week }}">{% trans "Previous Week" %}</a>
+        <a class="btn btn-outline-primary" href="{% url 'cal:planning' %}?{{ prev_week }}">{% trans "Previous Week" %}</a>
         <form class="d-flex flex-wrap align-items-end gap-3" method="get"
               action="{% url 'cal:planning' %}">
             <input type="hidden" name="week_date" value="{{ week_start|date:'Y-m-d' }}">
@@ -121,7 +121,7 @@
                 </label>
             {% endif %}
         </form>
-        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ next_week }}">{% trans "Next Week" %}</a>
+        <a class="btn btn-outline-primary" href="{% url 'cal:planning' %}?{{ next_week }}">{% trans "Next Week" %}</a>
     </nav>
 </div>
 {{ calendar }}

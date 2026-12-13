@@ -1,39 +1,535 @@
+:root {
+  color-scheme: light;
+  --app-page: #f6f8fa;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f6f8fa;
+  --app-text: #1f2328;
+  --app-muted: #59636e;
+  --app-border: #d1d9e0;
+  --app-accent: #0969da;
+  --app-accent-hover: #0550ae;
+  --app-shadow: 0 8px 24px rgba(31, 35, 40, 0.06);
+  --app-nav-background: linear-gradient(115deg, #17365d, #245581);
+  --app-nav-border: rgba(255, 255, 255, 0.2);
+  --app-nav-text: #f7fbff;
+  --app-nav-hover: rgba(255, 255, 255, 0.12);
+  --bs-body-bg: var(--app-page);
+  --bs-body-color: var(--app-text);
+  --bs-body-font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bs-emphasis-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-tertiary-bg: var(--app-surface-muted);
+  --bs-secondary-bg: var(--app-surface);
+  --bs-border-color: var(--app-border);
+  --bs-link-color: var(--app-accent);
+  --bs-link-hover-color: var(--app-accent-hover);
+  --bs-dropdown-bg: var(--app-surface);
+  --bs-dropdown-color: var(--app-text);
+  --bs-dropdown-border-color: var(--app-border);
+  --bs-dropdown-link-color: var(--app-text);
+  --bs-dropdown-link-hover-bg: var(--app-surface-muted);
+  --bs-dropdown-link-hover-color: var(--app-text);
+  --bs-list-group-bg: var(--app-surface);
+  --bs-list-group-color: var(--app-text);
+  --bs-list-group-border-color: var(--app-border);
+  --bs-card-bg: var(--app-surface);
+  --bs-card-color: var(--app-text);
+  --bs-table-color: var(--app-text);
+  --bs-table-bg: var(--app-surface);
+  --bs-table-border-color: var(--app-border);
+  --bs-table-striped-bg: var(--app-surface-muted);
+}
+
+html[data-theme="dark"],
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --app-page: #0d1117;
+  --app-surface: #161b22;
+  --app-surface-muted: #1c2128;
+  --app-text: #e6edf3;
+  --app-muted: #919ba5;
+  --app-border: #30363d;
+  --app-accent: #58a6ff;
+  --app-accent-hover: #79c0ff;
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --app-nav-background: linear-gradient(115deg, #121a29, #1a2c44);
+  --app-nav-border: rgba(226, 237, 249, 0.18);
+  --app-nav-text: #edf4fc;
+  --app-nav-hover: rgba(226, 237, 249, 0.1);
+  --bs-body-bg: var(--app-page);
+  --bs-body-color: var(--app-text);
+  --bs-emphasis-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-tertiary-bg: var(--app-surface-muted);
+  --bs-secondary-bg: var(--app-surface);
+  --bs-border-color: var(--app-border);
+  --bs-link-color: var(--app-accent);
+  --bs-link-hover-color: var(--app-accent-hover);
+  --bs-dropdown-bg: var(--app-surface);
+  --bs-dropdown-color: var(--app-text);
+  --bs-dropdown-border-color: var(--app-border);
+  --bs-dropdown-link-color: var(--app-text);
+  --bs-dropdown-link-hover-bg: var(--app-surface-muted);
+  --bs-dropdown-link-hover-color: var(--app-text);
+  --bs-list-group-bg: var(--app-surface);
+  --bs-list-group-color: var(--app-text);
+  --bs-list-group-border-color: var(--app-border);
+  --bs-card-bg: var(--app-surface);
+  --bs-card-color: var(--app-text);
+  --bs-table-color: var(--app-text);
+  --bs-table-bg: var(--app-surface);
+  --bs-table-border-color: var(--app-border);
+  --bs-table-striped-bg: var(--app-surface-muted);
+}
+
+html {
+  min-height: 100%;
+  background: var(--app-page);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--app-page);
+  color: var(--app-text);
+  font-family: var(--bs-body-font-family);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--app-accent);
+  text-underline-offset: 0.16em;
+}
+
+a:hover {
+  color: var(--app-accent-hover);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--app-text);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.container {
+  padding-bottom: 2rem;
+}
+
+.app-navbar {
+  --app-nav-item-font-size: 0.9rem;
+  position: relative;
+  z-index: 20;
+  margin: 1.25rem 0 2rem;
+  border: 1px solid var(--app-nav-border);
+  border-radius: 1rem;
+  background-image: var(--app-nav-background);
+  box-shadow: 0 12px 30px rgba(13, 30, 52, 0.18);
+}
+
+.app-navbar__content {
+  display: flex;
+  width: 100%;
+  min-height: 76px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem;
+}
+
+.app-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--app-nav-text);
+  font-size: 1.08rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-brand:hover {
+  background: rgba(255, 255, 255, 0.17);
+  color: var(--app-nav-text);
+}
+
+.app-brand--logo,
+.app-brand--logo:hover {
+  background: #ffffff;
+}
+
+.app-brand__logo {
+  display: block;
+  max-width: 168px;
+  max-height: 40px;
+  object-fit: contain;
+}
+
+.app-navbar__links {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  margin-left: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--app-nav-border);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.1);
+  overflow-x: auto;
+}
+
+.app-navbar__links:has(.dropdown-menu.show) {
+  overflow: visible;
+}
+
+.app-navbar__account {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.1rem;
+  justify-content: flex-end;
+  margin-left: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--app-nav-border);
+  border-radius: 0.7rem;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.app-navbar form {
+  margin: 0;
+}
+
+.app-navbar .app-menu-item {
+  appearance: none;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid transparent !important;
+  border-radius: 0.45rem;
+  background: transparent !important;
+  color: var(--app-nav-text) !important;
+  box-shadow: none !important;
+  font: inherit;
+  font-size: var(--app-nav-item-font-size);
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-navbar .app-menu-item:hover,
+.app-navbar .app-menu-item:focus-visible {
+  border-color: var(--app-nav-border) !important;
+  background-color: var(--app-nav-hover) !important;
+  color: var(--app-nav-text) !important;
+}
+
+.app-nav-button::after {
+  margin-left: 0.15rem;
+}
+
+.dropdown-menu {
+  min-width: 12rem;
+  padding: 0.35rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.6rem;
+  background-color: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.dropdown-item {
+  border-radius: 0.35rem;
+  color: var(--app-text);
+}
+
+.app-navbar .dropdown-item {
+  display: block;
+  min-height: 44px;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: var(--app-nav-item-font-size);
+  line-height: 1.2;
+}
+
+.app-navbar .dropdown-item::first-letter {
+  text-transform: uppercase;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--app-surface-muted);
+  color: var(--app-text);
+}
+
+.page-content {
+  padding-bottom: 3rem;
+}
+
+.page-heading {
+  margin: 1.75rem 0 1.25rem;
+}
+
+.page-heading h1 {
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  font-weight: 700;
+}
+
+.page-heading p {
+  color: var(--app-muted);
+}
+
+.eyebrow {
+  margin-bottom: 0.35rem;
+  color: var(--app-accent);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.settings-card,
+.card,
+.list-group-item {
+  border-color: var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+
+.settings-card {
+  max-width: 720px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--app-border);
+  border-radius: 0.8rem;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.settings-card h2 {
+  margin-bottom: 0.45rem;
+  font-size: 1.15rem;
+}
+
+.logo-preview {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px dashed var(--app-border);
+  border-radius: 0.6rem;
+  background: var(--app-surface-muted);
+}
+
+.logo-preview img {
+  max-width: min(100%, 240px);
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid var(--app-border);
+  border-radius: 0.8rem;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.auth-brand {
+  display: inline-flex;
+  margin-bottom: 1.5rem;
+  color: var(--app-text);
+  font-size: 1.08rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-brand__logo {
+  display: block;
+  max-width: 180px;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.auth-card h1 {
+  margin-bottom: 1.25rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.clearfix {
+  margin: 1.25rem 0;
+}
+
+.btn {
+  border-radius: 0.45rem;
+  font-weight: 550;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .btn,
+html[data-bs-theme="dark"] .btn,
+html[data-theme="dark"] button:not(.btn-close),
+html[data-bs-theme="dark"] button:not(.btn-close),
+html[data-theme="dark"] input[type="button"],
+html[data-bs-theme="dark"] input[type="button"],
+html[data-theme="dark"] input[type="submit"],
+html[data-bs-theme="dark"] input[type="submit"],
+html[data-theme="dark"] input[type="reset"],
+html[data-bs-theme="dark"] input[type="reset"] {
+  color: #ffffff !important;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 3px solid rgba(9, 105, 218, 0.35);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #0969da;
+  --bs-btn-border-color: #0969da;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #0550ae;
+  --bs-btn-hover-border-color: #0550ae;
+}
+
+html[data-theme="dark"] .btn-primary,
+html[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-bg: #1f6feb;
+  --bs-btn-border-color: #1f6feb;
+  --bs-btn-hover-bg: #388bfd;
+  --bs-btn-hover-border-color: #388bfd;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--app-border);
+  border-radius: 0.45rem;
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--app-accent);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--app-accent) 20%, transparent);
+}
+
+.form-control::placeholder {
+  color: var(--app-muted);
+  opacity: 0.8;
+}
+
+.form-check-input {
+  border-color: var(--app-border);
+  background-color: var(--app-surface);
+}
+
+.table {
+  --bs-table-color: var(--app-text);
+  --bs-table-bg: var(--app-surface);
+  --bs-table-border-color: var(--app-border);
+  --bs-table-striped-bg: var(--app-surface-muted);
+  --bs-table-hover-bg: var(--app-surface-muted);
+  color: var(--app-text);
+}
+
+.table > :not(caption) > * > * {
+  border-bottom-color: var(--app-border);
+}
+
+.text-muted {
+  color: var(--app-muted) !important;
+}
+
+.alert {
+  border-radius: 0.55rem;
+}
+
 .calendar {
   width: 98%;
   margin: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--app-text);
   font-size: 13px;
 }
 
-.calendar tr, .calendar td {
-  border: 1px solid black;
+.calendar tr,
+.calendar td,
+.calendar th {
+  border: 1px solid var(--app-border);
 }
 
 .calendar th {
   padding: 10px;
+  background: var(--app-surface-muted);
   text-align: center;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .calendar td {
   width: 200px;
   height: 100px;
-  padding: 20px 0px 0px 5px;
+  padding: 12px 5px 5px;
+  background: var(--app-surface);
+  vertical-align: top;
+}
+
+.calendar td + td,
+.calendar th + th {
+  border-left: 0;
+}
+
+.calendar tr + tr td,
+.calendar tr + tr th {
+  border-top: 0;
 }
 
 .month {
-  font-size: 25px;
+  font-size: 1.35rem;
 }
 
 .date {
-  font-size: 16px;
+  font-size: 0.95rem;
 }
 
 .calendar ul {
   height: 100%;
-  padding: 0px 5px 0px 20px;
+  padding: 0 5px 0 20px;
 }
-a {
-  color: #17a2b8;
+
+.calendar a {
+  cursor: pointer;
 }
 
 .left {
@@ -44,109 +540,149 @@ a {
   float: right;
 }
 
-.btn {
-  outline: none;
-  color: black;
-  background-color: transparent;
-  box-shadow: 0 0 0 0;
-}
-
-.clearfix {
-  margin: 15px;
-}
-
 .free-day {
   cursor: pointer;
 }
 
 .free-day:hover {
-  opacity: 0.7;
-  background-color: #e8f5f7;
-}
-
-.calendar a {
-  cursor: pointer;
+  background-color: var(--app-surface-muted);
 }
 
 .quick-assign {
   width: auto;
   min-width: 0;
-  padding: 0px 8px;
-  font-size: 11px;
-  line-height: 25px;
   height: 25px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 23px;
   vertical-align: middle;
-  border-radius: 3px;
-  border-width: 1px;
 }
 
 .if-needed-info {
-  color: #6c757d;
-  font-style: italic;
+  color: var(--app-muted);
   font-size: 11px;
+  font-style: italic;
   list-style: none;
 }
 
 .user-stats {
-  color: #6c757d;
+  color: var(--app-muted);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .booking-entry {
   display: inline-block;
-  padding: 0px 4px;
   margin-bottom: 2px;
-  border-radius: 3px;
-  color: #000;
-}
-
-/* Month-view day cells: keep entries stacked inside the day box.
-   The list scrolls when there are more bookings than fit.
-
-   Table cells ignore height as a hard cap, so the bookings list gets
-   a fixed pixel height with its own scrollbar; no percentage
-   heights, which table cells resolve inconsistently across browsers
-   (this broke in Firefox). Scoped to the bookings table via the
-   .bookings class; other calendars are untouched. */
-.calendar td {
-  vertical-align: top;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #172033;
 }
 
 .calendar.bookings ul {
   box-sizing: border-box;
   height: 74px;
   max-height: none;
-  overflow-y: auto;
   margin-bottom: 0;
+  overflow-y: auto;
 }
 
 .calendar li {
   overflow-wrap: break-word;
 }
 
-/* Replacements week view: wider day boxes so entries like
-   "Task (requested by someone)" wrap inside the box instead of
-   spilling over the borders. */
 .calendar.replacements td {
   height: 80px;
   min-width: 140px;
   padding: 5px;
-  vertical-align: top;
 }
 
 .calendar.replacements td.user-label {
-  height: auto;
-  min-width: 0;
   width: 120px;
+  min-width: 0;
+  height: auto;
 }
 
 .calendar.replacements ul {
   height: auto;
-  padding: 0 5px 0 20px;
   margin-bottom: 0;
+  padding: 0 5px 0 20px;
 }
 
 .calendar.replacements li {
   overflow-wrap: break-word;
+}
+
+html[data-theme="dark"] .calendar-day-past,
+html[data-bs-theme="dark"] .calendar-day-past {
+  background-color: var(--app-surface) !important;
+}
+
+html[data-theme="dark"] .calendar-day-today,
+html[data-bs-theme="dark"] .calendar-day-today {
+  background-color: #243b53 !important;
+}
+
+html[data-theme="dark"] .calendar-day-future,
+html[data-bs-theme="dark"] .calendar-day-future {
+  background-color: #1b2b3b !important;
+}
+
+@media (max-width: 1100px) {
+  .app-navbar__content {
+    gap: 0.15rem;
+    padding-right: 0.4rem;
+    padding-left: 0.4rem;
+  }
+
+  .app-brand {
+    padding-right: 0.35rem;
+    padding-left: 0.35rem;
+    font-size: 0.9rem;
+  }
+
+  .app-navbar .app-menu-item {
+    padding-right: 0.22rem;
+    padding-left: 0.22rem;
+  }
+
+  .app-navbar {
+    --app-nav-item-font-size: 0.78rem;
+  }
+
+  .app-navbar__account {
+    padding-left: 0.2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-navbar {
+    margin: 0.6rem 0 1.25rem;
+  }
+
+  .app-action-label {
+    display: none;
+  }
+
+  .app-navbar__content {
+    gap: 0.1rem;
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  .app-navbar__links {
+    padding-right: 0.15rem;
+    padding-left: 0.15rem;
+  }
+
+  .app-navbar {
+    --app-nav-item-font-size: 0.72rem;
+  }
+
+  .app-navbar .app-menu-item {
+    min-height: 36px;
+    padding-right: 0.2rem;
+    padding-left: 0.2rem;
+  }
 }

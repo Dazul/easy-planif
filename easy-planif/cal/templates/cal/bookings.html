@@ -3,11 +3,11 @@
 {% block content %}
 <div class="clearfix">
     <nav class="navbar">
-	<a class="btn btn-info left" href="{% url 'cal:bookings' %}?{{ prev_month }}"> {% trans "Previous Month" %} </a>
+	<a class="btn btn-outline-primary left" href="{% url 'cal:bookings' %}?{{ prev_month }}"> {% trans "Previous Month" %} </a>
     {% if perms.cal.bookings_manager %}
     <a class="btn btn-secondary center" href="addBooking"> {% trans "Add booking" %} </a>
     {% endif %}
-	<a class="btn btn-info right" href="{% url 'cal:bookings' %}?{{ next_month }}"> {% trans "Next Month" %} </a>
+	<a class="btn btn-outline-primary right" href="{% url 'cal:bookings' %}?{{ next_month }}"> {% trans "Next Month" %} </a>
     </nav>
 </div>
 {{ bookings }}
