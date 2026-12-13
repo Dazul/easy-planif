@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <div class="clearfix">
-  <a href="addBookingType">Add Booking Type</a>
+  <a href="addBookingType">{% trans "Add Booking Type" %}</a>
   </div>
   <div class="clearfix">
   {{ booking_types }}

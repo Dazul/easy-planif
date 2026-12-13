@@ -1,8 +1,8 @@
-<div class="d-flex justify-content-between align-items-center my-4">
-  <h1>{% if employee_day %}My work entries{% else %}Work entries{% endif %} for {{ work_date }}</h1>
+{% load i18n %}<div class="d-flex justify-content-between align-items-center my-4">
+  <h1>{% if employee_day %}{% trans "My work entries" %}{% else %}{% trans "Work entries" %}{% endif %} {% trans "for" %} {{ work_date }}</h1>
   <a class="btn btn-outline-primary"
      href="{% if employee_day %}{% url 'hr:employee_work_calendar' %}{% else %}{% url 'hr:work_calendar' %}{% if work_calendar_view == 'week' %}?view=week&week_date={{ work_calendar_week_date }}{% else %}?year={{ work_date|date:'Y' }}&month={{ work_date|date:'n' }}{% endif %}{% if work_selected_employee %}&employee_id={{ work_selected_employee.pk }}{% endif %}{% endif %}">
-    Back to calendar
+    {% trans "Back to calendar" %}
   </a>
 </div>
 {% if not employee_day %}
@@ -12,10 +12,10 @@
       <input type="hidden" name="week_date" value="{{ work_calendar_week_date }}">
     {% endif %}
     <div class="col-auto">
-      <label class="form-label" for="work-employee">Employee</label>
+      <label class="form-label" for="work-employee">{% trans "Employee" %}</label>
       <select id="work-employee" name="employee_id" class="form-select"
               onchange="this.form.submit()">
-        <option value="">All employees</option>
+        <option value="">{% trans "All employees" %}</option>
         {% for employee in work_employees %}
           <option value="{{ employee.pk }}" {% if work_selected_employee.pk == employee.pk %}selected{% endif %}>
             {{ employee.user }} ({{ employee.employee_number }})
@@ -33,17 +33,17 @@
       <input type="hidden" name="calendar_view" value="week">
       <input type="hidden" name="calendar_week_date" value="{{ work_calendar_week_date }}">
     {% endif %}
-    <h2 class="h5">Add work entry</h2>
+    <h2 class="h5">{% trans "Add work entry" %}</h2>
     {{ new_entry_form.as_p }}
-    <button class="btn btn-primary" type="submit">Add entry</button>
+    <button class="btn btn-primary" type="submit">{% trans "Add entry" %}</button>
   </form>
 {% endif %}
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Employee</th><th>Start</th><th>End</th><th>Break</th>
-      <th>Hours</th><th>Status</th><th>Payment</th><th>Notes</th>
-      {% if not employee_day %}<th>Action</th>{% endif %}
+      <th>{% trans "Employee" %}</th><th>{% trans "Start" %}</th><th>{% trans "End" %}</th><th>{% trans "Break" %}</th>
+      <th>{% trans "Hours" %}</th><th>{% trans "Status" %}</th><th>{% trans "Payment" %}</th><th>{% trans "Notes" %}</th>
+      {% if not employee_day %}<th>{% trans "Action" %}</th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -57,14 +57,14 @@
           <td>{{ entry.duration_hours }}</td>
           <td>{{ entry.get_status_display }}</td>
           <td>
-            {% if entry.is_paid %}<span class="text-success">Paid</span>
-            {% else %}<span class="text-warning">Not paid</span>{% endif %}
+            {% if entry.is_paid %}<span class="text-success">{% trans "Paid" %}</span>
+            {% else %}<span class="text-warning">{% trans "Not paid" %}</span>{% endif %}
           </td>
           <td>{% if not employee_day and entry.status != "approved" %}{{ form.notes }}{% else %}{{ entry.notes|default:"-" }}{% endif %}</td>
           {% if not employee_day %}
             <td>
               {% if entry.is_paid %}
-                <span class="text-muted">Paid</span>
+                <span class="text-muted">{% trans "Paid" %}</span>
               {% else %}
                 <form id="entry-form-{{ entry.pk }}" method="post">
                   {% csrf_token %}
@@ -77,12 +77,12 @@
                     <input type="hidden" name="calendar_week_date" value="{{ work_calendar_week_date }}">
                   {% endif %}
                   {% if entry.status != "approved" %}
-                    <button class="btn btn-sm btn-success" type="submit" name="action" value="approve">Approve</button>
+                    <button class="btn btn-sm btn-success" type="submit" name="action" value="approve">{% trans "Approve" %}</button>
                   {% else %}
-                    <button class="btn btn-sm btn-primary" type="submit" name="action" value="modify">Modify</button>
+                    <button class="btn btn-sm btn-primary" type="submit" name="action" value="modify">{% trans "Modify" %}</button>
                   {% endif %}
                   <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="delete"
-                          onclick="return confirm('Remove this work entry?')">Remove</button>
+                          onclick="return confirm('{% trans "Remove this work entry?" %}')">{% trans "Remove" %}</button>
                 </form>
               {% endif %}
             </td>
@@ -90,7 +90,7 @@
         </tr>
       {% endwith %}
     {% empty %}
-      <tr><td colspan="{% if employee_day %}8{% else %}9{% endif %}">No work entry for this day.</td></tr>
+      <tr><td colspan="{% if employee_day %}8{% else %}9{% endif %}">{% trans "No work entry for this day." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

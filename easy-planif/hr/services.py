@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.utils.timezone import now
+from django.utils.translation import gettext_lazy as _
 
 from .models import Employee, PayrollPayment, WorkEntry
 
@@ -44,10 +45,10 @@ def pay_work_entry(*, employee, entry_id, amount, payment_date, approved_by, not
         )
     )
     if entry.is_paid:
-        raise ValueError("This work entry is already paid.")
+        raise ValueError(_("This work entry is already paid."))
 
     if amount <= ZERO:
-        raise ValueError("Payment amount must be greater than zero.")
+        raise ValueError(_("Payment amount must be greater than zero."))
 
     period_month = date(payment_date.year, payment_date.month, 1)
     payment = PayrollPayment.objects.create(

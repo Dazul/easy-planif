@@ -2,6 +2,7 @@ from django.views import generic
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from django.contrib.auth import views as auth_views
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect
@@ -44,7 +45,7 @@ class UsersView(generic.ListView):
     @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_staff:
-            raise PermissionDenied("Staff members only.")
+            raise PermissionDenied(_("Staff members only."))
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -77,17 +78,17 @@ class StaffSendPasswordResetView(View):
     @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_staff:
-            raise PermissionDenied("Staff members only.")
+            raise PermissionDenied(_("Staff members only."))
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, user_id):
         user = get_object_or_404(CustomUser, pk=user_id)
         if not user.email:
-            messages.error(request, f"{user.username} does not have an email address.")
+            messages.error(request, _("%(username)s does not have an email address.") % {"username": user.username})
         elif not user.is_active or not user.has_usable_password():
             messages.error(
                 request,
-                f"A password reset email cannot be sent to {user.username}.",
+                _("A password reset email cannot be sent to %(username)s.") % {"username": user.username},
             )
         else:
             form = StaffPasswordResetForm(
@@ -105,11 +106,11 @@ class StaffSendPasswordResetView(View):
                 )
                 messages.success(
                     request,
-                    f"A password reset email was sent to {user.email}.",
+                    _("A password reset email was sent to %(email)s.") % {"email": user.email},
                 )
             else:
                 messages.error(
                     request,
-                    f"A password reset email cannot be sent to {user.username}.",
+                    _("A password reset email cannot be sent to %(username)s.") % {"username": user.username},
                 )
         return redirect("users")

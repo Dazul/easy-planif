@@ -1,4 +1,5 @@
 {% extends 'cal/base.html' %}
+{% load i18n %}
 {% block content %}
 <form class="row g-2 align-items-end my-3" method="get" action="{% url 'cal:planning' %}">
     {% if planning_selected_task %}
@@ -14,14 +15,14 @@
         <input type="hidden" name="end_time" value="{{ planning_end_time }}">
     {% endif %}
     <div class="col-auto">
-        <label class="form-label" for="week_date">Week of</label>
+        <label class="form-label" for="week_date">{% trans "Week of" %}</label>
         <input class="form-control" type="date" id="week_date" name="week_date"
                value="{{ week_start|date:'Y-m-d' }}">
     </div>
     <div class="col-auto">
-        <label class="form-label" for="filter_user">Employee</label>
+        <label class="form-label" for="filter_user">{% trans "Employee" %}</label>
         <select class="form-select" id="filter_user" name="filter_user">
-            <option value="">All employees</option>
+            <option value="">{% trans "All employees" %}</option>
             {% for planning_user in planning_users %}
                 <option value="{{ planning_user.pk }}"
                     {% if planning_filters.filter_user == planning_user.pk|stringformat:"s" %}selected{% endif %}>
@@ -31,9 +32,9 @@
         </select>
     </div>
     <div class="col-auto">
-        <label class="form-label" for="filter_task">Task</label>
+        <label class="form-label" for="filter_task">{% trans "Task" %}</label>
         <select class="form-select" id="filter_task" name="filter_task">
-            <option value="">All tasks</option>
+            <option value="">{% trans "All tasks" %}</option>
             {% for task in tasks %}
                 <option value="{{ task.pk }}"
                     {% if planning_filters.filter_task == task.pk|stringformat:"s" %}selected{% endif %}>
@@ -43,9 +44,9 @@
         </select>
     </div>
     <div class="col-auto">
-        <label class="form-label" for="filter_role_group">Role group</label>
+        <label class="form-label" for="filter_role_group">{% trans "Role group" %}</label>
         <select class="form-select" id="filter_role_group" name="filter_role_group">
-            <option value="">All role groups</option>
+            <option value="">{% trans "All role groups" %}</option>
             {% regroup tasks by role_group as task_groups %}
             {% for group in task_groups %}
                 <option value="{{ group.grouper }}"
@@ -56,9 +57,9 @@
         </select>
     </div>
     <div class="col-auto">
-        <label class="form-label" for="filter_day">Day</label>
+        <label class="form-label" for="filter_day">{% trans "Day" %}</label>
         <select class="form-select" id="filter_day" name="filter_day">
-            <option value="">Whole week</option>
+            <option value="">{% trans "Whole week" %}</option>
             {% for day_value, day_label in day_choices %}
                 <option value="{{ day_value }}"
                     {% if planning_filters.filter_day == day_value %}selected{% endif %}>
@@ -68,14 +69,14 @@
         </select>
     </div>
     <div class="col-auto">
-        <button class="btn btn-primary" type="submit">Apply filters</button>
+        <button class="btn btn-primary" type="submit">{% trans "Apply filters" %}</button>
         <a class="btn btn-outline-secondary"
-           href="{% url 'cal:planning' %}?week_date={{ week_start|date:'Y-m-d' }}">Clear</a>
+           href="{% url 'cal:planning' %}?week_date={{ week_start|date:'Y-m-d' }}">{% trans "Clear" %}</a>
     </div>
 </form>
 <div class="clearfix">
     <nav class="navbar d-flex flex-wrap justify-content-between gap-3">
-        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ prev_week }}">Previous Week</a>
+        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ prev_week }}">{% trans "Previous Week" %}</a>
         <form class="d-flex flex-wrap align-items-end gap-3" method="get"
               action="{% url 'cal:planning' %}">
             <input type="hidden" name="week_date" value="{{ week_start|date:'Y-m-d' }}">
@@ -88,13 +89,13 @@
                 <input class="form-check-input" type="checkbox" name="quick_assign"
                        value="1" {% if planning_quick_assign %}checked{% endif %}
                        onchange="this.form.submit()">
-                <span class="form-check-label">Fast assignment</span>
+                <span class="form-check-label">{% trans "Fast assignment" %}</span>
             </label>
             {% if planning_quick_assign %}
                 <label class="mb-2">
-                    <span class="form-label">Tâche</span>
+                    <span class="form-label">{% trans "Task" %}</span>
                     <select class="form-select" name="task" onchange="this.form.submit()">
-                        <option value="">Choisir une tâche</option>
+                        <option value="">{% trans "Choose a task" %}</option>
                         {% regroup tasks by role_group as task_groups %}
                         {% for group in task_groups %}
                             <optgroup label="{{ group.grouper|default:'Other' }}">
@@ -109,18 +110,18 @@
                     </select>
                 </label>
                 <label class="mb-2">
-                    <span class="form-label">Start Hour</span>
+                    <span class="form-label">{% trans "Start Hour" %}</span>
                     <input class="form-control" type="time" name="start_time"
                            value="{{ planning_start_time }}" onchange="this.form.submit()">
                 </label>
                 <label class="mb-2">
-                    <span class="form-label">End Hour</span>
+                    <span class="form-label">{% trans "End Hour" %}</span>
                     <input class="form-control" type="time" name="end_time"
                            value="{{ planning_end_time }}" onchange="this.form.submit()">
                 </label>
             {% endif %}
         </form>
-        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ next_week }}">Next Week</a>
+        <a class="btn btn-info" href="{% url 'cal:planning' %}?{{ next_week }}">{% trans "Next Week" %}</a>
     </nav>
 </div>
 {{ calendar }}
@@ -140,33 +141,33 @@
           {% endif %}
         {% endfor %}
         <div class="modal-header">
-          <h2 class="modal-title fs-5" id="planningEventModalLabel">Éditer</h2>
+          <h2 class="modal-title fs-5" id="planningEventModalLabel">{% trans "Edit" %}</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
-                  aria-label="Close"></button>
+                  aria-label="{% trans 'Close' %}"></button>
         </div>
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label" for="planning-event-user">Utilisateur</label>
+            <label class="form-label" for="planning-event-user">{% trans "User" %}</label>
             <input class="form-control" type="text" id="planning-event-user" readonly>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="planning-event-date">Date</label>
+            <label class="form-label" for="planning-event-date">{% trans "Date" %}</label>
             <input class="form-control" type="date" id="planning-event-date" readonly>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="planning-event-start">Heure de début</label>
+            <label class="form-label" for="planning-event-start">{% trans "Start time" %}</label>
             <input class="form-control" type="time" id="planning-event-start"
                    name="start_time" required>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="planning-event-end">Heure de fin</label>
+            <label class="form-label" for="planning-event-end">{% trans "End time" %}</label>
             <input class="form-control" type="time" id="planning-event-end"
                    name="end_time" required>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="planning-event-task">Tâche</label>
+            <label class="form-label" for="planning-event-task">{% trans "Task" %}</label>
             <select class="form-select" id="planning-event-task" name="tasks" required>
-              <option value="">Choisir une tâche</option>
+              <option value="">{% trans "Choose a task" %}</option>
               {% regroup tasks by role_group as task_groups %}
               {% for group in task_groups %}
                 <optgroup label="{{ group.grouper|default:'Other' }}">
@@ -185,10 +186,10 @@
           <button class="btn btn-outline-danger" type="submit" name="action" value="delete"
                   id="planning-event-delete" hidden
                   formnovalidate
-                  onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
+                  onclick="return confirm('{% trans "Delete this event?" %}')">{% trans "Delete" %}</button>
           <div>
-            <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Annuler</button>
-            <button class="btn btn-primary" type="submit" name="action" value="edit">Sauvegarder</button>
+            <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+            <button class="btn btn-primary" type="submit" name="action" value="edit">{% trans "Save" %}</button>
           </div>
         </div>
       </form>

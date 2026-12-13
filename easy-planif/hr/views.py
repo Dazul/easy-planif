@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.timezone import localdate
+from django.utils.translation import gettext as _
 from django.views import View
 
 from cal.models import ReplacementRequest
@@ -40,7 +41,7 @@ class StaffRequiredMixin:
     @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_staff:
-            raise PermissionDenied("Staff members only.")
+            raise PermissionDenied(_("Staff members only."))
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -561,7 +562,7 @@ class WorkDayView(
         )
         if entry.is_paid:
             raise PermissionDenied(
-                "A paid work entry cannot be modified or approved."
+                _("A paid work entry cannot be modified or approved.")
             )
 
         action = request.POST.get("action", "approve")
@@ -579,7 +580,7 @@ class WorkDayView(
 
         if entry.status == WorkEntry.Status.APPROVED:
             raise PermissionDenied(
-                "Approved work entries cannot be changed. Use Modify first."
+                _("Approved work entries cannot be changed. Use Modify first.")
             )
 
         if action == "approve":
@@ -632,7 +633,7 @@ class WorkDayView(
             entry.save()
             return self.redirect_to_day(request, work_date)
 
-        raise PermissionDenied("Unsupported work entry action.")
+        raise PermissionDenied(_("Unsupported work entry action."))
 
     @staticmethod
     def _entry_form(entry):
@@ -681,7 +682,7 @@ class EmployeeWorkDayView(WorkDayView):
         return WorkEntry.objects.filter(employee__user=request.user)
 
     def post(self, request, work_date):
-        raise PermissionDenied("Employees cannot approve work entries.")
+        raise PermissionDenied(_("Employees cannot approve work entries."))
 
 
 class ReplacementRequestListView(StaffRequiredMixin, View):
@@ -723,12 +724,12 @@ class ReplacementRequestListView(StaffRequiredMixin, View):
         try:
             if action == "validate":
                 request_obj.validate_replacement(request.user)
-                messages.success(request, "Replacement validated.")
+                messages.success(request, _("Replacement validated."))
             elif action == "refuse":
                 request_obj.refuse_replacement(request.user)
-                messages.success(request, "Replacement request refused.")
+                messages.success(request, _("Replacement request refused."))
             else:
-                raise PermissionDenied("Unknown action.")
+                raise PermissionDenied(_("Unknown action."))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         return redirect("hr:replacement_requests")

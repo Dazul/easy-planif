@@ -90,7 +90,11 @@ class UsersViewTest(TestCase):
 
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
-        reset_url = mail.outbox[0].body.splitlines()[5]
+        import re
+        reset_url = next(
+            line for line in mail.outbox[0].body.splitlines()
+            if re.match(r"^https?://", line.strip())
+        )
         response = self.client.get(reset_url, follow=True)
         self.assertEqual(response.status_code, 200)
         reset_url = response.request["PATH_INFO"]
@@ -121,6 +125,7 @@ class UsersViewTest(TestCase):
 from datetime import date
 
 from django.test import TestCase
+from django.utils.translation import override
 
 from hr.models import Employee
 
@@ -134,6 +139,16 @@ class UserEmployeeCreationViewTest(TestCase):
             password="password",
             is_staff=True,
         )
+
+    def test_employee_fields_use_french_labels(self):
+        from .forms import UserEmployeeCreationForm
+
+        with override("fr"):
+            form = UserEmployeeCreationForm()
+            self.assertEqual(form["employee_number"].label, "Numéro d'employé")
+            self.assertEqual(form["hourly_rate"].label, "Taux horaire")
+            self.assertEqual(form["hired_on"].label, "Embauché(e) le")
+            self.assertEqual(form["left_on"].label, "Parti(e) le")
 
     def test_staff_can_create_user_and_employee_together(self):
         self.client.force_login(self.staff)

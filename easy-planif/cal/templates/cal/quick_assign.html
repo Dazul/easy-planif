@@ -1,4 +1,4 @@
-<form action="{% url 'cal:planning_event_update' %}" method="post">
+{% load i18n %}<form action="{% url 'cal:planning_event_update' %}" method="post">
     {% csrf_token %}
     <input type="hidden" name="event_id" value="{{ event_id }}">
     <input type="hidden" name="week_date" value="{{ week_date|default:'None' }}">
@@ -12,6 +12,6 @@
     <input type="hidden" name="filter_role_group" value="{{ planning_filters.filter_role_group }}">
     <input type="hidden" name="filter_day" value="{{ planning_filters.filter_day }}">
     <button type="submit" class="quick-assign btn btn-outline-success btn-sm"
-            title="Assign {{ task }} {{ start_time }}-{{ end_time }}"
+            title="{% blocktranslate with task=task start=start_time end=end_time %}Assign {{ task }} {{ start }}-{{ end }}{% endblocktranslate %}"
             {% if not start_time or not end_time %}disabled{% endif %}>{{ task }}</button>
 </form>

@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <div class="clearfix">
-  <a href="addCommentType">Add comment type</a>
+  <a href="addCommentType">{% trans "Add comment type" %}</a>
   </div>
   <div class="clearfix">
   {{ comment_types }}

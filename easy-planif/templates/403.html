@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
-  <title>Permission denied</title>
+  <title>{% trans "Permission denied" %}</title>
   {% load django_bootstrap5 %}
   {% bootstrap_css %}
   {% bootstrap_javascript %}
@@ -16,13 +16,12 @@
   {% if user.is_authenticated %}
   {% include "menu.html" %}
   <div class="py-5 text-center">
-    <h1 class="display-6 mb-3">🚫 Permission denied</h1>
+    <h1 class="display-6 mb-3">🚫 {% trans "Permission denied" %}</h1>
     {% if exception %}
       <p class="lead text-muted mb-1">{{ exception }}</p>
     {% endif %}
-    <p class="text-muted">If you believe you should have access to this page,
-      contact an administrator.</p>
-    <a class="btn btn-outline-secondary" href="/">Back to home</a>
+    <p class="text-muted">{% blocktranslate %}If you believe you should have access to this page, contact an administrator.{% endblocktranslate %}</p>
+    <a class="btn btn-outline-secondary" href="/">{% trans "Back to home" %}</a>
   </div>
   {% endif %}
   </div>

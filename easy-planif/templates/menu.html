@@ -1,71 +1,71 @@
-
+{% load i18n %}
 <nav class="navbar navbar-dark bg-dark">
   <div class="container-fluid">
       <a class="navbar-brand" href="/">Easy-planif</a>
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="true">
-                Calendar
+                {% trans "Calendar" %}
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="/calendar">personal calendar</a></li>
-                <li><a class="dropdown-item" href="/global_calendar">global calendar</a></li>
-                <li><a class="dropdown-item" href="/replacements">replacements</a></li>
+                <li><a class="dropdown-item" href="/calendar">{% trans "personal calendar" %}</a></li>
+                <li><a class="dropdown-item" href="/global_calendar">{% trans "global calendar" %}</a></li>
+                <li><a class="dropdown-item" href="/replacements">{% trans "replacements" %}</a></li>
                 {% if perms.cal.assign_task %}
-                <li><a class="dropdown-item" href="/planning">planning</a></li>
+                <li><a class="dropdown-item" href="/planning">{% trans "planning" %}</a></li>
                 {% endif %}
                 {% if perms.cal.bookings_view %}
-                <li><a class="dropdown-item" href="/bookings">bookings</a></li>
+                <li><a class="dropdown-item" href="/bookings">{% trans "bookings" %}</a></li>
                 {% endif %}
             </ul>
         </div>
       {% if perms.tasks.Trainer %}
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="true">
-                Authorizations
+                {% trans "Authorizations" %}
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
-                <li><a class="dropdown-item" href="/authorizations">authorizations</a></li>
-                <li><a class="dropdown-item" href="/comments">comments</a></li>
+                <li><a class="dropdown-item" href="/authorizations">{% trans "authorizations" %}</a></li>
+                <li><a class="dropdown-item" href="/comments">{% trans "comments" %}</a></li>
             </ul>
         </div>
       {% endif %}
       {% if user.is_staff %}
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="true">
-                HR
+                {% trans "HR" %}
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                <li><a class="dropdown-item" href="/hr/employees/">employees</a></li>
-                <li><a class="dropdown-item" href="/hr/time-entries/">time entry</a></li>
-                <li><a class="dropdown-item" href="/hr/payroll/">salary entry</a></li>
-                <li><a class="dropdown-item" href="/hr/replacements/">replacement requests</a></li>
+                <li><a class="dropdown-item" href="/hr/employees/">{% trans "employees" %}</a></li>
+                <li><a class="dropdown-item" href="/hr/time-entries/">{% trans "time entry" %}</a></li>
+                <li><a class="dropdown-item" href="/hr/payroll/">{% trans "salary entry" %}</a></li>
+                <li><a class="dropdown-item" href="/hr/replacements/">{% trans "replacement requests" %}</a></li>
             </ul>
         </div>
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-expanded="true">
-                Setup
+                {% trans "Setup" %}
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                <li><a class="dropdown-item" href="/users">users</a></li>
-                <li><a class="dropdown-item" href="/tasks">tasks</a></li>
-                <li><a class="dropdown-item" href="/commentTypes">comment type</a></li>
-                <li><a class="dropdown-item" href="/bookingTypes">booking type</a></li>
+                <li><a class="dropdown-item" href="/users">{% trans "users" %}</a></li>
+                <li><a class="dropdown-item" href="/tasks">{% trans "tasks" %}</a></li>
+                <li><a class="dropdown-item" href="/commentTypes">{% trans "comment type" %}</a></li>
+                <li><a class="dropdown-item" href="/bookingTypes">{% trans "booking type" %}</a></li>
             </ul>
         </div>
       {% endif %}
       {% if user.is_authenticated and not user.is_staff %}
         <div class="dropdown">
-          <a class="btn btn-secondary" href="/hr/my-time-entries/">My working time</a>
-          <a class="btn btn-secondary" href="/hr/my-payroll/">My payroll</a>
+          <a class="btn btn-secondary" href="/hr/my-time-entries/">{% trans "My working time" %}</a>
+          <a class="btn btn-secondary" href="/hr/my-payroll/">{% trans "My payroll" %}</a>
         </div>
       {% endif %}
       {% if user.is_authenticated %}
-        <a class="btn btn-secondary" href="{% url 'password_change' %}">Change password</a>
+        <a class="btn btn-secondary" href="{% url 'password_change' %}">{% trans "Change password" %}</a>
       {% endif %}
         <div class="dropdown">
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
-                <button type="submit">Log Out</button>
+                <button type="submit">{% trans "Log Out" %}</button>
             </form>
         </div>
      </div>

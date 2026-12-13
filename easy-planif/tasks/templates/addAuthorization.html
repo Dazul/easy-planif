@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,8 +19,7 @@
   <form action="/addAuthorization" method="post">
     {% csrf_token %}
     {% bootstrap_form form %}
-    {% bootstrap_button button_type="submit" content="OK" %}
-  </form>
+    {% bootstrap_button button_type="submit" content="OK" %}  </form>
   </div>
   {% endif %}
   </div>

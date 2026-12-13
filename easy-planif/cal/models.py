@@ -1,5 +1,6 @@
 from accounts.models import CustomUser
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.utils import timezone
@@ -31,20 +32,20 @@ class Event(models.Model):
         super().clean()
 
         if self.tasks is not None and self.is_available:
-            raise ValidationError({"content": "Event cannot have a task and be available"})
+            raise ValidationError({"content": _("Event cannot have a task and be available")})
         if not self.is_available:
             if self.tasks is None:
-                raise ValidationError({"content": "Event must have a task is not available"})
+                raise ValidationError({"content": _("Event must have a task is not available")})
             auth = Authorizations.objects.filter(user=self.user, task=self.tasks)
             if len(auth) == 0:
-                raise ValidationError({"content": "Unauthorized"})
+                raise ValidationError({"content": _("Unauthorized")})
         if self.is_if_needed and not self.is_available:
             raise ValidationError(
-                {"content": "Event cannot be if needed and not available"}
+                {"content": _("Event cannot be if needed and not available")}
             )
         if (self.start_time is None) != (self.end_time is None):
             raise ValidationError(
-                "Both start and end times must be provided together."
+                _("Both start and end times must be provided together.")
             )
         if (
             self.start_time is not None
@@ -52,7 +53,7 @@ class Event(models.Model):
             and self.end_time <= self.start_time
         ):
             raise ValidationError(
-                {"end_time": "The end time must be after the start time."}
+                {"end_time": _("The end time must be after the start time.")}
             )
 
     def save(self, *args, **kwargs):
@@ -116,14 +117,14 @@ class ReplacementRequest(models.Model):
         with transaction.atomic():
             request = type(self).objects.select_for_update().get(pk=self.pk)
             if request.status != self.Status.PENDING:
-                raise ValidationError("Only pending requests can be validated.")
+                raise ValidationError(_("Only pending requests can be validated."))
 
             event = Event.objects.select_for_update().get(pk=request.event_id)
             if not Authorizations.objects.filter(
                 user=request.replacement_user, task=event.tasks
             ).exists():
                 raise ValidationError(
-                    "The replacement user is not authorized for the task."
+                    _("The replacement user is not authorized for the task.")
                 )
 
             event_day = timezone.localtime(event.date).date()
@@ -134,7 +135,7 @@ class ReplacementRequest(models.Model):
             )
             if any(not existing_event.is_available for existing_event in existing_events):
                 raise ValidationError(
-                    "The replacement user already has an assigned event on this date."
+                    _("The replacement user already has an assigned event on this date.")
                 )
 
             event.assignment_was_if_needed = bool(existing_events) and all(
@@ -153,7 +154,7 @@ class ReplacementRequest(models.Model):
     def refuse_replacement(self, reviewed_by):
         """Refuse the request; the slot becomes takeable again."""
         if self.status != self.Status.PENDING:
-            raise ValidationError("Only pending requests can be refused.")
+            raise ValidationError(_("Only pending requests can be refused."))
         self.status = self.Status.REFUSED
         self.reviewed_by = reviewed_by
         self.save()
@@ -163,7 +164,7 @@ class BookingType(models.Model):
     color = models.CharField(
         max_length=7,
         default="#17a2b8",
-        help_text="Color code shown in the bookings calendar (hex, e.g. #17a2b8)",
+        help_text=_("Color code shown in the bookings calendar (hex, e.g. #17a2b8)"),
     )
 
     def __str__(self):
@@ -212,7 +213,7 @@ class Booking(models.Model):
     def clean(self):
         super().clean()
         if self.hour_end < self.hour_start:
-            raise ValidationError({"hour_start": "Booking start must be before booking end"})
+            raise ValidationError({"hour_start": _("Booking start must be before booking end")})
 
     def save(self, *args, **kwargs):
         self.full_clean()

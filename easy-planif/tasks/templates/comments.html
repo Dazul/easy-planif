@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,21 +15,21 @@
   <div class="container">
   {% if user.is_authenticated %}
   {% include "menu.html" %}
-  <h1 class="my-4">Comments</h1>
+  <h1 class="my-4">{% trans "Comments" %}</h1>
 
   <form method="get" class="mb-3 d-flex gap-2" role="search">
     <input class="form-control" type="search" name="q" value="{{ query }}"
-           placeholder="Search an employee..." aria-label="Search an employee">
-    <button class="btn btn-outline-secondary" type="submit">Search</button>
-    {% if query %}<a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">Clear</a>{% endif %}
+           placeholder="{% trans 'Search an employee...' %}" aria-label="{% trans 'Search an employee' %}">
+    <button class="btn btn-outline-secondary" type="submit">{% trans "Search" %}</button>
+    {% if query %}<a class="btn btn-outline-secondary" href="{% url 'tasks:comments' %}">{% trans "Clear" %}</a>{% endif %}
   </form>
 
   <table class="table table-striped align-middle">
     <thead>
       <tr>
-        <th>Employee</th>
-        <th>Employee number</th>
-        <th class="text-end">Comments</th>
+        <th>{% trans "Employee" %}</th>
+        <th>{% trans "Employee number" %}</th>
+        <th class="text-end">{% trans "Comments" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -40,17 +40,17 @@
           <td class="text-end">
             <a class="btn btn-sm btn-outline-primary"
                href="{% url 'tasks:employee_comments' row.employee.pk %}">
-              {{ row.comment_count }} comment{{ row.comment_count|pluralize }}
+              {% blocktranslate count counter=row.comment_count %}{{ counter }} comment{% plural %}{{ counter }} comments{% endblocktranslate %}
             </a>
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">No employee matches "{{ query }}".</td></tr>
+        <tr><td colspan="3">{% blocktranslate with query=query %}No employee matches "{{ query }}".{% endblocktranslate %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 
-  <a class="btn btn-outline-secondary" href="{% url 'tasks:addComment' %}">Add comment</a>
+  <a class="btn btn-outline-secondary" href="{% url 'tasks:addComment' %}">{% trans "Add comment" %}</a>
   {% endif %}
   </div>
 </body>

@@ -8,6 +8,7 @@ from django import forms
 from django.db import transaction
 from django.db import IntegrityError
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from hr.models import Employee
 from .models import CustomUser
@@ -44,16 +45,26 @@ class CustomUserChangeForm(UserChangeForm):
 
 
 class UserEmployeeCreationForm(UserCreationForm):
-    employee_number = forms.CharField(max_length=30)
-    hourly_rate = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
+    employee_number = forms.CharField(
+        max_length=30,
+        label=_("Employee number"),
+    )
+    hourly_rate = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=0,
+        label=_("Hourly rate"),
+    )
     hired_on = forms.DateField(
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        label=_("Hired on"),
     )
     left_on = forms.DateField(
         required=False,
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        label=_("Left on"),
     )
-    is_active = forms.BooleanField(required=False, initial=True)
+    is_active = forms.BooleanField(required=False, initial=True, label=_("Active employee"))
 
     class Meta:
         model = CustomUser
@@ -70,7 +81,7 @@ class UserEmployeeCreationForm(UserCreationForm):
         employee_number = self.cleaned_data["employee_number"]
         if Employee.objects.filter(employee_number=employee_number).exists():
             raise forms.ValidationError(
-                "An employee with this number already exists."
+                _("An employee with this number already exists.")
             )
         return employee_number
 
@@ -98,7 +109,7 @@ class UserEmployeeCreationForm(UserCreationForm):
             employee_number=self.cleaned_data["employee_number"]
         ).exists():
             raise ValidationError(
-                "An employee with this number already exists."
+                _("An employee with this number already exists.")
             )
 
         user = super().save(commit=False)
@@ -116,6 +127,6 @@ class UserEmployeeCreationForm(UserCreationForm):
                 )
             except IntegrityError as error:
                 raise ValidationError(
-                    "The user or employee could not be created."
+                    _("The user or employee could not be created.")
                 ) from error
         return user

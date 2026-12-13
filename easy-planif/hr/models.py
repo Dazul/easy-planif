@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -39,7 +40,7 @@ class Employee(models.Model):
         unique=True,
         blank=True,
         null=True,
-        help_text="Card identifier (for example, FEC...).",
+        help_text=_("Card identifier (for example, FEC...)."),
     )
     hourly_rate = models.DecimalField(
         max_digits=10,
@@ -81,7 +82,7 @@ class Employee(models.Model):
             raise ValidationError(
                 {
                     "left_on": (
-                        "The end date cannot be before the hire date."
+                        _("The end date cannot be before the hire date.")
                     )
                 }
             )
@@ -142,8 +143,8 @@ class WorkEntry(models.Model):
         Définit les différents statuts possibles d'une entrée de travail.
         """
 
-        DRAFT = "draft", "Draft"
-        APPROVED = "approved", "Approved"
+        DRAFT = "draft", _("Draft")
+        APPROVED = "approved", _("Approved")
 
     employee = models.ForeignKey(
         Employee,
@@ -207,7 +208,7 @@ class WorkEntry(models.Model):
             raise ValidationError(
                 {
                     "end_time": (
-                        "The end time must be after the start time."
+                        _("The end time must be after the start time.")
                     )
                 }
             )
@@ -224,7 +225,7 @@ class WorkEntry(models.Model):
             raise ValidationError(
                 {
                     "break_minutes": (
-                        "The break must be shorter than the work duration."
+                        _("The break must be shorter than the work duration.")
                     )
                 }
             )
@@ -284,15 +285,15 @@ class WorkEntry(models.Model):
 
     def approve(self, approved_by):
         if self.is_paid:
-            raise ValidationError("A paid work entry cannot be approved.")
+            raise ValidationError(_("A paid work entry cannot be approved."))
         self.status = self.Status.APPROVED
         self.approved_by = approved_by
 
     def reopen_for_modification(self):
         if self.is_paid:
-            raise ValidationError("A paid work entry cannot be modified.")
+            raise ValidationError(_("A paid work entry cannot be modified."))
         if self.status != self.Status.APPROVED:
-            raise ValidationError("Only approved work entries can be modified.")
+            raise ValidationError(_("Only approved work entries can be modified."))
         self.status = self.Status.DRAFT
         self.approved_by = None
 
@@ -377,22 +378,22 @@ class PayrollPayment(models.Model):
             raise ValidationError(
                 {
                     "period_month": (
-                        "The payroll period must start on the first day "
-                        "of a month."
+                        _("The payroll period must start on the first day "
+                          "of a month.")
                     )
                 }
             )
         if self.work_entry is not None:
             if self.work_entry.employee_id != self.employee_id:
                 raise ValidationError(
-                    "The work entry must belong to the payment employee."
+                    _("The work entry must belong to the payment employee.")
                 )
             if (
                 self.work_entry.work_date.year != self.period_month.year
                 or self.work_entry.work_date.month != self.period_month.month
             ):
                 raise ValidationError(
-                    "The work entry must belong to the payroll period."
+                    _("The work entry must belong to the payroll period.")
                 )
 
     def save(self, *args, **kwargs):

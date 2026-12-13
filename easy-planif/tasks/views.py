@@ -10,6 +10,7 @@ from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext as _
 from accounts.models import CustomUser
 from hr.models import Employee
 
@@ -220,8 +221,8 @@ def edit_task(request, pk):
         "addTask.html",
         {
             "form": form,
-            "page_title": "Edit task",
-            "submit_label": "Save changes",
+            "page_title": _("Edit task"),
+            "submit_label": _("Save changes"),
             "form_action": reverse("tasks:edit_task", args=[task.pk]),
         },
     )

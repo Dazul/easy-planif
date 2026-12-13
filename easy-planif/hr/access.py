@@ -3,6 +3,7 @@ from django.contrib.auth.models import Permission
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.decorators import method_decorator  # noqa: F401
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from .models import Employee
@@ -20,9 +21,9 @@ from .views import StaffRequiredMixin
 #                 (sees and creates bookings)
 #   utilisateur -> nothing checked (implicit)
 LEVEL_FLAGS = [
-    ("reservation", "Reservation", "Sees and creates bookings"),
-    ("formateur", "Formateur", "Manages authorizations and comments"),
-    ("admin", "Admin", "HR and setup management"),
+    ("reservation", _("Reservation"), _("Sees and creates bookings")),
+    ("formateur", _("Formateur"), _("Manages authorizations and comments")),
+    ("admin", _("Admin"), _("HR and setup management")),
 ]
 
 
@@ -126,14 +127,14 @@ class EmployeeAccessView(StaffRequiredMixin, View):
         user = employee.user
 
         if user == request.user:
-            raise PermissionDenied("You cannot change your own access level.")
+            raise PermissionDenied(_("You cannot change your own access level."))
         if user.is_superuser:
-            raise PermissionDenied("Superuser access is managed in the admin.")
+            raise PermissionDenied(_("Superuser access is managed in the admin."))
 
         level = request.POST.getlist("access_flags")
         for flag in level:
             if flag not in ("reservation", "formateur", "admin"):
-                raise PermissionDenied("Unknown access flag.")
+                raise PermissionDenied(_("Unknown access flag."))
         _apply_flags(user, set(level))
 
         # re-grant task authorizations from the checkboxes

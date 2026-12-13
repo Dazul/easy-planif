@@ -1,5 +1,6 @@
 from django.forms import ModelForm, DateInput
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from tasks.models import Tasks
 from .models import Event, BookingType, Booking
 
@@ -18,7 +19,7 @@ class TaskAssignmentForm(forms.Form):
     start_time = cleaned_data.get("start_time")
     end_time = cleaned_data.get("end_time")
     if start_time and end_time and end_time <= start_time:
-      self.add_error("end_time", "The end time must be after the start time.")
+      self.add_error("end_time", _("The end time must be after the start time."))
     return cleaned_data
 
 
@@ -33,11 +34,11 @@ class PlanningEventEditForm(forms.ModelForm):
 
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    self.fields["tasks"].label = "Tâche"
-    self.fields["tasks"].empty_label = "Choisir une tâche"
+    self.fields["tasks"].label = _("Task")
+    self.fields["tasks"].empty_label = _("Choose a task")
     self.fields["tasks"].required = True
-    self.fields["start_time"].label = "Heure de début"
-    self.fields["end_time"].label = "Heure de fin"
+    self.fields["start_time"].label = _("Start time")
+    self.fields["end_time"].label = _("End time")
     self.fields["start_time"].required = True
     self.fields["end_time"].required = True
 
@@ -68,6 +69,10 @@ class AddBookingTypeForm(ModelForm):
     class Meta:
         model = BookingType
         fields = '__all__'
+        labels = {
+            "booking_type": _("Booking type"),
+            "color": _("Color"),
+        }
         widgets = {
             'color': forms.TextInput(attrs={'type': 'color'}),
         }
@@ -75,6 +80,32 @@ class AddBookingTypeForm(ModelForm):
 class AddBookingForm(ModelForm):
     class Meta:
         model = Booking
+        labels = {
+            "booking_name": _("Booking name"),
+            "booking_type": _("Booking type"),
+            "date": _("Date"),
+            "date_report": _("Report date"),
+            "come_all_weather": _("All-weather arrival"),
+            "hour_start": _("Start time"),
+            "hour_end": _("End time"),
+            "group_leader_name": _("Group leader name"),
+            "group_leader_address": _("Group leader address"),
+            "group_leader_email": _("Group leader email"),
+            "group_leader_phone": _("Group leader phone"),
+            "nbr_adult": _("Number of adults"),
+            "nbr_child": _("Number of children"),
+            "nbr_wheelchair": _("Number of wheelchair users"),
+            "price_adult": _("Adult price"),
+            "price_child": _("Child price"),
+            "meal_included": _("Meal included"),
+            "meal_price_adult": _("Meal price per adult"),
+            "meal_price_child": _("Meal price per child"),
+            "price_total": _("Total price"),
+            "comments": _("Comments"),
+            "meal_comments": _("Meal comments"),
+            "is_confirmed": _("Confirmed"),
+            "is_cancelled": _("Cancelled"),
+        }
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}),
             'date_report': forms.DateInput(attrs={'type': 'date'}),
@@ -111,13 +142,14 @@ class AddBookingForm(ModelForm):
         price_total = cleaned_data.get('price_total') or 0
 
         expected = nbr_adult * price_adult + nbr_child * price_child
+        formula = f"{nbr_adult}x{price_adult} + {nbr_child}x{price_child}"
         if meal_included:
             expected += nbr_adult * meal_price_adult + nbr_child * meal_price_child
+            formula += f" + {nbr_adult}x{meal_price_adult} + {nbr_child}x{meal_price_child}"
         if cleaned_data.get('price_total') is not None and price_total != expected:
             self.add_error(
                 'price_total',
-                f"Total price must be {expected} "
-                f"({nbr_adult}x{price_adult} + {nbr_child}x{price_child}"
-                + (f" + meals" if meal_included else "") + ").",
+                _("Total price must be %(expected)s (%(formula)s).")
+                % {"expected": expected, "formula": formula},
             )
         return cleaned_data
