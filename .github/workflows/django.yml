@@ -47,6 +47,8 @@ jobs:
     - name: Compile translations
       run: |
         python easy-planif/manage.py compilemessages
+      env:
+        SECRET_KEY: "ci-only-insecure-key"
     - name: Run Tests
       run: |
         python easy-planif/manage.py test accounts tasks cal hr
