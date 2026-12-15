@@ -40,6 +40,15 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+    - name: Install gettext
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gettext
+    - name: Compile translations
+      run: |
+        python easy-planif/manage.py compilemessages
+      env:
+        SECRET_KEY: "ci-only-insecure-key"
     - name: Run Tests
       run: |
         python easy-planif/manage.py test accounts tasks cal hr
