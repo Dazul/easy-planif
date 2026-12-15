@@ -54,8 +54,6 @@ cover/
 # Translations
 *.mo
 *.pot
-!easy-planif/locale/fr/LC_MESSAGES/django.mo
-!easy-planif/locale/de/LC_MESSAGES/django.mo
 
 # Django stuff:
 *.log
