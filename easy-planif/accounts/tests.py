@@ -122,14 +122,20 @@ class UsersViewTest(TestCase):
             self.client.get(reverse("password_reset_done")),
             "If an active account uses that email address",
         )
+from io import BytesIO
+import os
+import tempfile
 from datetime import date
 
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.utils.translation import override
+from django.urls import reverse
+from PIL import Image
 
 from hr.models import Employee
 
-from .models import CustomUser
+from .models import CustomUser, SiteSettings
 
 
 class UserEmployeeCreationViewTest(TestCase):
@@ -292,3 +298,139 @@ class UserEmployeeCreationViewTest(TestCase):
         self.assertFalse(
             CustomUser.objects.filter(username="invalid-dates").exists()
         )
+
+
+class SiteSettingsAndThemeViewTests(TestCase):
+    def setUp(self):
+        self.staff = CustomUser.objects.create_user(
+            username="site-admin",
+            password="password",
+            is_staff=True,
+        )
+        self.employee = CustomUser.objects.create_user(
+            username="theme-user",
+            password="password",
+        )
+
+    def test_admin_options_are_staff_only(self):
+        response = self.client.get(reverse("admin_options"))
+        self.assertEqual(response.status_code, 302)
+
+        self.client.force_login(self.employee)
+        response = self.client.get(reverse("admin_options"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_staff_can_upload_site_logo(self):
+        image_buffer = BytesIO()
+        Image.new("RGBA", (1, 1)).save(image_buffer, format="PNG")
+        self.client.force_login(self.staff)
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("admin_options"),
+                    {
+                        "logo": SimpleUploadedFile(
+                            "logo.png",
+                            image_buffer.getvalue(),
+                            "image/png",
+                        )
+                    },
+                    follow=True,
+                )
+
+                self.assertEqual(response.status_code, 200)
+                site_settings = SiteSettings.objects.get()
+                self.assertTrue(site_settings.logo.name.startswith("site-logo/"))
+                self.assertTrue(os.path.isfile(site_settings.logo.path))
+                self.assertContains(response, site_settings.logo.url)
+
+    def test_admin_rejects_non_image_logo(self):
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            reverse("admin_options"),
+            {
+                "logo": SimpleUploadedFile(
+                    "logo.png",
+                    b"not an image",
+                    "image/png",
+                )
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Upload a valid image", status_code=400)
+        self.assertFalse(SiteSettings.objects.filter(logo__gt="").exists())
+
+    def test_employee_can_save_theme_and_return_to_current_page(self):
+        self.client.force_login(self.employee)
+        response = self.client.post(
+            reverse("set_theme_preference"),
+            {"theme": "dark", "next": "/calendar/"},
+        )
+
+        self.assertRedirects(response, "/calendar/", fetch_redirect_response=False)
+        self.employee.refresh_from_db()
+        self.assertEqual(self.employee.theme_preference, "dark")
+
+    def test_dark_theme_is_set_on_document_before_application_styles(self):
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            reverse("set_theme_preference"),
+            {"theme": "dark", "next": reverse("admin_options")},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-theme="dark"')
+        self.assertContains(response, 'data-bs-theme="dark"')
+        self.assertContains(response, 'href="/static/css/styles.css?v=white-logo-background"')
+        self.assertContains(
+            response,
+            'class="navbar navbar-expand-lg app-navbar text-bg-dark rounded-4 shadow"',
+        )
+        self.assertContains(
+            response,
+            "navbar-nav flex-row flex-nowrap app-navbar__links "
+            "bg-white bg-opacity-10 rounded-3",
+        )
+        response_html = response.content.decode()
+        self.assertLess(
+            response_html.index("app-brand"),
+            response_html.index("app-navbar__links"),
+        )
+        self.assertLess(
+            response_html.index("app-navbar__links"),
+            response_html.index("app-navbar__account"),
+        )
+        self.assertNotIn(
+            "<svg",
+            response_html[response_html.index("app-navbar__account"):],
+        )
+        self.assertIn(
+            'class="nav-link app-nav-link app-menu-item text-white theme-toggle"',
+            response_html,
+        )
+        self.assertIn('class="nav-link app-nav-link app-menu-item text-white"', response_html)
+        self.assertIn(
+            'class="nav-link app-nav-link app-menu-item text-white app-action-button"',
+            response_html,
+        )
+        self.assertLess(
+            response_html.index("bootstrap.min.css"),
+            response_html.index("css/styles.css"),
+        )
+
+    def test_theme_change_rejects_invalid_values_and_external_redirects(self):
+        self.client.force_login(self.employee)
+        response = self.client.post(
+            reverse("set_theme_preference"),
+            {"theme": "system", "next": "/calendar/"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.client.post(
+            reverse("set_theme_preference"),
+            {"theme": "light", "next": "https://example.com/"},
+        )
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)

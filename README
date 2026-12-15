@@ -2,3 +2,9 @@ easy-planif
 ===========
 
 WIP of calendar app to manage schedules and salary of staffs.
+
+Staff members can manage the shared site logo at `/admin-options/`. Uploaded
+logos are stored under `MEDIA_ROOT`; configure the production web server to
+serve `MEDIA_URL` for uploaded files. Each account can switch between light
+and dark appearance from the application navigation; the preference is saved
+with the user account.

@@ -1,72 +1,97 @@
 {% load i18n %}
-<nav class="navbar navbar-dark bg-dark">
-  <div class="container-fluid">
-      <a class="navbar-brand" href="/">Easy-planif</a>
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="true">
-                {% trans "Calendar" %}
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="/calendar">{% trans "personal calendar" %}</a></li>
-                <li><a class="dropdown-item" href="/global_calendar">{% trans "global calendar" %}</a></li>
-                <li><a class="dropdown-item" href="/replacements">{% trans "replacements" %}</a></li>
-                {% if perms.cal.assign_task %}
-                <li><a class="dropdown-item" href="/planning">{% trans "planning" %}</a></li>
-                {% endif %}
-                {% if perms.cal.bookings_view %}
-                <li><a class="dropdown-item" href="/bookings">{% trans "bookings" %}</a></li>
-                {% endif %}
-            </ul>
-        </div>
+<header class="navbar navbar-expand-lg app-navbar text-bg-dark rounded-4 shadow">
+  <div class="container-fluid app-navbar__content">
+    <a class="navbar-brand app-brand text-white{% if site_settings and site_settings.logo %} app-brand--logo{% endif %}" href="/">
+      {% if site_settings and site_settings.logo %}
+        <img class="app-brand__logo" src="{{ site_settings.logo.url }}" alt="Easy-planif">
+      {% else %}
+        <span>Easy-planif</span>
+      {% endif %}
+    </a>
+
+    <nav class="navbar-nav flex-row flex-nowrap app-navbar__links bg-white bg-opacity-10 rounded-3" aria-label="{% trans 'Main navigation' %}">
+      <div class="nav-item dropdown">
+        <button class="nav-link dropdown-toggle app-nav-button app-menu-item text-white" type="button" id="calendarMenu" data-bs-toggle="dropdown" aria-expanded="false">
+          {% trans "Calendar" %}
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="calendarMenu">
+          <li><a class="dropdown-item" href="/calendar">{% trans "personal calendar" %}</a></li>
+          <li><a class="dropdown-item" href="/global_calendar">{% trans "global calendar" %}</a></li>
+          <li><a class="dropdown-item" href="/replacements">{% trans "replacements" %}</a></li>
+          {% if perms.cal.assign_task %}
+            <li><a class="dropdown-item" href="/planning">{% trans "planning" %}</a></li>
+          {% endif %}
+          {% if perms.cal.bookings_view %}
+            <li><a class="dropdown-item" href="/bookings">{% trans "bookings" %}</a></li>
+          {% endif %}
+        </ul>
+      </div>
       {% if perms.tasks.Trainer %}
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="true">
-                {% trans "Authorizations" %}
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
-                <li><a class="dropdown-item" href="/authorizations">{% trans "authorizations" %}</a></li>
-                <li><a class="dropdown-item" href="/comments">{% trans "comments" %}</a></li>
-            </ul>
+        <div class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle app-nav-button app-menu-item text-white" type="button" id="authorizationsMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            {% trans "Authorizations" %}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="authorizationsMenu">
+            <li><a class="dropdown-item" href="/authorizations">{% trans "authorizations" %}</a></li>
+            <li><a class="dropdown-item" href="/comments">{% trans "comments" %}</a></li>
+          </ul>
         </div>
       {% endif %}
       {% if user.is_staff %}
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="true">
-                {% trans "HR" %}
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                <li><a class="dropdown-item" href="/hr/employees/">{% trans "employees" %}</a></li>
-                <li><a class="dropdown-item" href="/hr/time-entries/">{% trans "time entry" %}</a></li>
-                <li><a class="dropdown-item" href="/hr/payroll/">{% trans "salary entry" %}</a></li>
-                <li><a class="dropdown-item" href="/hr/replacements/">{% trans "replacement requests" %}</a></li>
-            </ul>
+        <div class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle app-nav-button app-menu-item text-white" type="button" id="hrMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            {% trans "HR" %}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="hrMenu">
+            <li><a class="dropdown-item" href="/hr/employees/">{% trans "employees" %}</a></li>
+            <li><a class="dropdown-item" href="/hr/time-entries/">{% trans "time entry" %}</a></li>
+            <li><a class="dropdown-item" href="/hr/payroll/">{% trans "salary entry" %}</a></li>
+            <li><a class="dropdown-item" href="/hr/replacements/">{% trans "replacement requests" %}</a></li>
+          </ul>
         </div>
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-expanded="true">
-                {% trans "Setup" %}
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                <li><a class="dropdown-item" href="/users">{% trans "users" %}</a></li>
-                <li><a class="dropdown-item" href="/tasks">{% trans "tasks" %}</a></li>
-                <li><a class="dropdown-item" href="/commentTypes">{% trans "comment type" %}</a></li>
-                <li><a class="dropdown-item" href="/bookingTypes">{% trans "booking type" %}</a></li>
-            </ul>
+        <div class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle app-nav-button app-menu-item text-white" type="button" id="setupMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            {% trans "Setup" %}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="setupMenu">
+            <li><a class="dropdown-item" href="/users">{% trans "users" %}</a></li>
+            <li><a class="dropdown-item" href="/tasks">{% trans "tasks" %}</a></li>
+            <li><a class="dropdown-item" href="/commentTypes">{% trans "comment type" %}</a></li>
+            <li><a class="dropdown-item" href="/bookingTypes">{% trans "booking type" %}</a></li>
+          </ul>
         </div>
+        <a class="nav-link app-nav-link app-menu-item text-white" href="{% url 'admin_options' %}">{% trans "Admin options" %}</a>
       {% endif %}
       {% if user.is_authenticated and not user.is_staff %}
-        <div class="dropdown">
-          <a class="btn btn-secondary" href="/hr/my-time-entries/">{% trans "My working time" %}</a>
-          <a class="btn btn-secondary" href="/hr/my-payroll/">{% trans "My payroll" %}</a>
-        </div>
+        <a class="nav-link app-nav-link app-menu-item text-white" href="/hr/my-time-entries/">{% trans "My working time" %}</a>
+        <a class="nav-link app-nav-link app-menu-item text-white" href="/hr/my-payroll/">{% trans "My payroll" %}</a>
       {% endif %}
-      {% if user.is_authenticated %}
-        <a class="btn btn-secondary" href="{% url 'password_change' %}">{% trans "Change password" %}</a>
-      {% endif %}
-        <div class="dropdown">
-            <form action="{% url 'logout' %}" method="post">
-                {% csrf_token %}
-                <button type="submit">{% trans "Log Out" %}</button>
-            </form>
-        </div>
-     </div>
-</nav>
+    </nav>
+    {% if user.is_authenticated %}
+      <div class="navbar-nav flex-row flex-nowrap app-navbar__account bg-white bg-opacity-10 rounded-3">
+        <form action="{% url 'set_theme_preference' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% if user.theme_preference == "dark" %}
+            <button class="nav-link app-nav-link app-menu-item text-white theme-toggle" type="submit" name="theme" value="light" aria-label="{% trans 'Switch to light mode' %}" title="{% trans 'Switch to light mode' %}">
+              <span class="app-action-label">{% trans "Light mode" %}</span>
+            </button>
+          {% else %}
+            <button class="nav-link app-nav-link app-menu-item text-white theme-toggle" type="submit" name="theme" value="dark" aria-label="{% trans 'Switch to dark mode' %}" title="{% trans 'Switch to dark mode' %}">
+              <span class="app-action-label">{% trans "Dark mode" %}</span>
+            </button>
+          {% endif %}
+        </form>
+        <a class="nav-link app-nav-link app-menu-item text-white" href="{% url 'password_change' %}" aria-label="{% trans 'Change password' %}" title="{% trans 'Change password' %}">
+          <span class="app-action-label">{% trans "Change password" %}</span>
+        </a>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button class="nav-link app-nav-link app-menu-item text-white app-action-button" type="submit" aria-label="{% trans 'Log Out' %}" title="{% trans 'Log Out' %}">
+            <span class="app-action-label">{% trans "Log Out" %}</span>
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</header>

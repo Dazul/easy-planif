@@ -1,14 +1,14 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ user.theme_preference|default:'light' }}" data-bs-theme="{{ user.theme_preference|default:'light' }}">
 <head>
   <!-- Required meta tags -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
   <title>Django Calendar App</title>
   {% load django_bootstrap5 %}
   {% bootstrap_css %}
+  <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}?v=white-logo-background">
   {% bootstrap_javascript %}
 </head>
 <body>
